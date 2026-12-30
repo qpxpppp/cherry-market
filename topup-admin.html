@@ -1,0 +1,183 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>충전 신청 관리 | CHERRY MARKET</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="admin-common.js" defer></script>
+<style>
+body{background:#fff7fa;color:#49343e;font-family:Arial,"Noto Sans KR",sans-serif}
+.container{max-width:1000px;margin:25px auto}
+.panel{background:white;padding:20px;margin:18px 0;border:1px solid #f0dce4;border-radius:14px}
+h1{color:#a65d7b}
+button{padding:10px 15px;border:0;border-radius:8px;background:#d98ba9;color:white;cursor:pointer;margin:3px}
+.secondary{background:#987d88}
+.danger{background:#d66b78}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:750px}
+th,td{padding:12px 8px;border-bottom:1px solid #f0e3e9;text-align:center;font-size:13px}
+th{background:#fff0f5}
+.pending{color:#d58a28;font-weight:bold}
+.approved{color:#16834a;font-weight:bold}
+.rejected{color:#c35b68;font-weight:bold}
+#message{margin:12px 0;font-size:14px}
+input{padding:11px;border:1px solid #ead2dc;border-radius:8px;width:100%;max-width:300px}
+</style>
+</head>
+<body>
+
+<div id="loginBox" class="panel hidden" style="max-width:380px;margin:60px auto">
+<h2>관리자 로그인</h2>
+<input id="adminEmail" type="email" placeholder="관리자 이메일">
+<input id="adminPassword" type="password" placeholder="비밀번호">
+<button id="loginBtn">로그인</button>
+<div id="message"></div>
+</div>
+
+<div id="adminArea" class="container hidden">
+<h1>포인트 충전 신청 관리</h1>
+<div id="adminNav"></div>
+
+<section class="panel">
+<h2>충전 신청 목록</h2>
+<button id="reloadBtn" class="secondary">새로고침</button>
+<div id="message"></div>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>신청일</th>
+<th>회원 UID</th>
+<th>입금자명</th>
+<th>충전 금액</th>
+<th>상태</th>
+<th>관리</th>
+</tr>
+</thead>
+<tbody id="requestList">
+<tr><td colspan="6">불러오는 중...</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[c]);
+}
+
+function statusText(status) {
+  if(status==="pending") return "승인 대기";
+  if(status==="approved") return "승인 완료";
+  if(status==="rejected") return "거절";
+  return status;
+}
+
+async function loadRequests() {
+  $("requestList").innerHTML =
+    '<tr><td colspan="6">불러오는 중...</td></tr>';
+
+  const {data,error} = await db
+    .from("topup_requests")
+    .select("*")
+    .order("created_at",{ascending:false});
+
+  if(error) {
+    showMessage("충전 신청 조회 실패: "+error.message);
+    $("requestList").innerHTML =
+      '<tr><td colspan="6">조회할 수 없습니다.</td></tr>';
+    return;
+  }
+
+  if(!data?.length) {
+    $("requestList").innerHTML =
+      '<tr><td colspan="6">충전 신청이 없습니다.</td></tr>';
+    return;
+  }
+
+  $("requestList").innerHTML = data.map(item=>`
+    <tr>
+      <td>${new Date(item.created_at).toLocaleString("ko-KR")}</td>
+      <td>${escapeHTML(item.user_id)}</td>
+      <td>${escapeHTML(item.depositor_name)}</td>
+      <td>${Number(item.amount).toLocaleString("ko-KR")}원</td>
+      <td class="${escapeHTML(item.status)}">${statusText(item.status)}</td>
+      <td>
+        ${item.status==="pending" ? `
+          <button onclick="approveRequest('${item.id}')">승인</button>
+          <button class="danger" onclick="rejectRequest('${item.id}')">거절</button>
+        ` : "-"}
+      </td>
+    </tr>
+  `).join("");
+}
+
+async function approveRequest(id) {
+  if(!confirm("해당 충전 신청을 승인할까요?")) return;
+
+  const pin = prompt("관리자 승인 비밀번호를 입력해 주세요.");
+  if(pin===null) return;
+  if(!pin.trim()) {
+    showMessage("승인 비밀번호를 입력해 주세요.");
+    return;
+  }
+
+  const {error} = await db.rpc("approve_topup_with_pin",{
+    p_request_id:id,
+    p_pin:pin
+  });
+
+  if(error) {
+    showMessage("승인 실패: "+error.message);
+    return;
+  }
+
+  showMessage("충전 신청이 승인되었습니다.","success");
+  await loadRequests();
+}
+
+async function rejectRequest(id) {
+  if(!confirm("해당 충전 신청을 거절할까요?")) return;
+
+  const {data,error} = await db
+    .from("topup_requests")
+    .update({
+      status:"rejected",
+      reviewed_at:new Date().toISOString()
+    })
+    .eq("id",id)
+    .eq("status","pending")
+    .select("id");
+
+  if(error) {
+    showMessage("거절 처리 실패: "+error.message);
+    return;
+  }
+
+  if(!data?.length) {
+    showMessage("이미 처리된 신청입니다.");
+    return;
+  }
+
+  showMessage("충전 신청이 거절되었습니다.","success");
+  await loadRequests();
+}
+
+$("reloadBtn").addEventListener("click",loadRequests);
+
+document.addEventListener("DOMContentLoaded",async()=>{
+  const ok=await checkAdmin();
+  if(ok) await loadRequests();
+});
+</script>
+
+</body>
+</html>
