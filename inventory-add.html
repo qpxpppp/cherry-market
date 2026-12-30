@@ -8,11 +8,12 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="admin-common.js" defer></script>
 <style>
-body{background:#fff7fa;color:#49343e;font-family:Arial,"Noto Sans KR",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;padding:15px;background:#fff7fa;color:#49343e;font-family:Arial,"Noto Sans KR",sans-serif}
 .container{max-width:850px;margin:25px auto}
 .panel{background:white;padding:20px;margin:18px 0;border:1px solid #f0dce4;border-radius:14px}
 h1{color:#a65d7b}
-select,textarea{width:100%;padding:12px;margin:8px 0 15px;border:1px solid #ead2dc;border-radius:9px}
+select,textarea,input{width:100%;padding:12px;margin:8px 0 15px;border:1px solid #ead2dc;border-radius:9px;font:inherit}
 textarea{min-height:180px;resize:vertical}
 label{font-size:14px;font-weight:bold}
 button{padding:12px 17px;border:0;border-radius:9px;background:#d98ba9;color:white;cursor:pointer}
@@ -20,6 +21,7 @@ button:disabled{opacity:.5}
 .help{font-size:13px;color:#987d88;line-height:1.7}
 #message{margin-top:15px;font-size:14px}
 .note{padding:14px;background:#fff0f5;border-radius:10px;font-size:13px;line-height:1.8;white-space:pre-wrap}
+.hidden{display:none!important}
 </style>
 </head>
 <body>
@@ -43,13 +45,17 @@ button:disabled{opacity:.5}
 </select>
 
 <h2>계정 정보 입력</h2>
-<p class="help">한 줄에 계정 하나씩 입력해 줘. 아이디와 비밀번호는 쉼표로 구분해 줘.</p>
+<p class="help">
+한 줄에 계정 하나씩 입력해 줘.<br>
+아이디와 비밀번호는 쉼표로 구분해 줘.
+</p>
+
 <textarea id="accounts" placeholder="아이디1,비밀번호1&#10;아이디2,비밀번호2&#10;아이디3,비밀번호3"></textarea>
 
-<h3>자동 적용 배송 안내</h3>
+<h3>자동 적용 공통 전달 사항</h3>
 <div class="note" id="deliveryNote"></div>
+<p class="help">모든 신규 계정에 위 전달 사항이 자동으로 저장됩니다. 별도로 입력할 필요가 없습니다.</p>
 
-<p class="help">등록 전에 상품과 계정 정보를 다시 확인해 줘.</p>
 <button id="addBtn">재고 일괄 등록</button>
 <div id="message"></div>
 </section>
@@ -59,95 +65,104 @@ button:disabled{opacity:.5}
 const DELIVERY_NOTE =
 "가챠 대박나시구 즐거운 하루 보내세요! 인계코드는 받으신 후 바로 로그인 부탁드리며, 일회용이니 꼭 재발급 부탁드려요! 로그인 및 인계 재발급 방법은 메인트 타래에 영상으로 제작해 놓았으니 참고 부탁드립니다! ◡̎";
 
-function escapeHTML(value) {
-  return String(value ?? "").replace(/[&<>"']/g, c => ({
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+function $(id){
+  return document.getElementById(id);
+}
+
+function escapeHTML(value){
+  return String(value ?? "").replace(/[&<>"']/g,c=>({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
   })[c]);
 }
 
-async function loadProducts() {
-  const {data,error} = await db
+async function loadProducts(){
+  const {data,error}=await db
     .from("products")
     .select("id,game,title")
     .order("created_at",{ascending:false});
 
-  if(error) {
+  if(error){
     showMessage("상품 목록 오류: "+error.message);
     return;
   }
 
-  $("productSelect").innerHTML =
-    '<option value="">상품을 선택해 주세요.</option>' +
-    (data || []).map(p =>
+  $("productSelect").innerHTML=
+    '<option value="">상품을 선택해 주세요.</option>'+
+    (data||[]).map(p=>
       `<option value="${p.id}">${escapeHTML(p.game)} - ${escapeHTML(p.title)}</option>`
     ).join("");
 }
 
-function $(id) {
-  return document.getElementById(id);
-}
+async function addInventory(){
+  const productId=$("productSelect").value;
+  const raw=$("accounts").value.trim();
 
-async function addInventory() {
-  const productId = $("productSelect").value;
-  const raw = $("accounts").value.trim();
-
-  if(!productId) {
+  if(!productId){
     showMessage("상품을 선택해 주세요.");
     return;
   }
 
-  if(!raw) {
+  if(!raw){
     showMessage("등록할 계정 정보를 입력해 주세요.");
     return;
   }
 
-  const lines = raw.split(/\r?\n/).filter(line => line.trim());
+  const lines=raw.split(/\r?\n/).filter(line=>line.trim());
+  const accounts=[];
 
-  const accounts = [];
+  for(let i=0;i<lines.length;i++){
+    const parts=lines[i].split(",");
 
-  for(let i=0;i<lines.length;i++) {
-    const parts = lines[i].split(",");
-
-    if(parts.length !== 2 || !parts[0].trim() || !parts[1].trim()) {
+    if(parts.length!==2||!parts[0].trim()||!parts[1].trim()){
       showMessage(`${i+1}번째 줄의 형식이 올바르지 않습니다. 아이디,비밀번호 형식으로 입력해 주세요.`);
       return;
     }
 
     accounts.push({
-      login_id: parts[0].trim(),
-      login_password: parts[1].trim(),
-      delivery_note: DELIVERY_NOTE
+      login_id:parts[0].trim(),
+      login_password:parts[1].trim(),
+      delivery_note:DELIVERY_NOTE
     });
   }
 
-  if(!confirm(`${accounts.length}개의 계정을 등록할까요?`)) return;
+  if(!confirm(`${accounts.length}개의 계정을 등록할까요?\n\n모든 계정에 공통 전달 사항이 자동 저장됩니다.`))return;
 
-  $("addBtn").disabled = true;
-  $("addBtn").textContent = "등록 중...";
+  $("addBtn").disabled=true;
+  $("addBtn").textContent="등록 중...";
 
-  const {data,error} = await db.rpc("admin_bulk_add_inventory", {
-    p_product_id: productId,
-    p_accounts: accounts
-  });
+  try{
+    const {error}=await db.rpc("admin_bulk_add_inventory",{
+      p_product_id:productId,
+      p_accounts:accounts
+    });
 
-  $("addBtn").disabled = false;
-  $("addBtn").textContent = "재고 일괄 등록";
+    if(error){
+      showMessage("등록 실패: "+error.message);
+      return;
+    }
 
-  if(error) {
-    showMessage("등록 실패: "+error.message);
-    return;
+    $("accounts").value="";
+    showMessage(`${accounts.length}개의 계정이 등록되었습니다.\n공통 전달 사항도 함께 저장되었습니다.`,"success");
+
+  }catch(error){
+    showMessage("오류가 발생했습니다: "+error.message);
+  }finally{
+    $("addBtn").disabled=false;
+    $("addBtn").textContent="재고 일괄 등록";
   }
-
-  showMessage(`${accounts.length}개의 계정이 등록되었습니다.`, "success");
-  $("accounts").value = "";
 }
 
 $("addBtn").addEventListener("click",addInventory);
 
 document.addEventListener("DOMContentLoaded",async()=>{
-  const ok = await checkAdmin();
-  if(ok) {
-    $("deliveryNote").textContent = DELIVERY_NOTE;
+  const ok=await checkAdmin();
+
+  if(ok){
+    $("deliveryNote").textContent=DELIVERY_NOTE;
     await loadProducts();
   }
 });
