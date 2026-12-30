@@ -34,17 +34,23 @@ header{
  color:#986276;
 }
 .hero-text{
- margin:25px 0 0;
- font-size:14px;
- line-height:1.8;
+ margin:25px auto 0;
+ max-width:340px;
+ font-size:12px;
+ line-height:2;
  color:#80566a;
+ word-break:keep-all;
 }
 main{
+ display:block;
+ width:100%;
  max-width:780px;
  margin:0 auto;
  padding:22px 16px 40px;
 }
 .section{
+ display:block;
+ width:100%;
  background:white;
  border:1px solid #f1dce4;
  border-radius:16px;
@@ -109,9 +115,7 @@ main{
  padding:18px 0;
  border-bottom:1px solid #f4e5eb;
 }
-.notice-group:last-child{
- border-bottom:0;
-}
+.notice-group:last-child{border-bottom:0}
 .notice-group h4{
  margin:0 0 14px;
  font-size:15px;
@@ -125,10 +129,17 @@ main{
  padding-left:4px;
  word-break:keep-all;
 }
-.notice-group strong{
- color:#ad456c;
+.notice-group strong{color:#ad456c}
+
+#products-section{
+ display:block;
+ width:100%;
+ margin-top:25px;
 }
-h3{color:#754052}
+#products-section h3{
+ color:#754052;
+ margin:0 0 15px;
+}
 .tabs{
  display:flex;
  gap:7px;
@@ -143,6 +154,7 @@ h3{color:#754052}
  border-radius:9px;
  font-weight:bold;
  font-size:12px;
+ cursor:pointer;
 }
 .tabs button.active{
  background:#bd587c;
@@ -157,6 +169,7 @@ input{
  background:white;
 }
 .product{
+ display:block;
  background:white;
  border:1px solid #f0dce3;
  border-radius:13px;
@@ -212,6 +225,7 @@ input{
  color:#b3436d;
  font-size:22px;
  font-weight:bold;
+ cursor:pointer;
 }
 .stepper button:disabled{opacity:.35}
 .qty{
@@ -235,6 +249,7 @@ input{
  color:white;
  font-weight:bold;
  font-size:14px;
+ cursor:pointer;
 }
 .buy:disabled{background:#ccc}
 .empty{
@@ -265,9 +280,10 @@ footer{
 <header>
  <div class="logo">🍒 CHERRY MARKET</div>
  <div class="subtitle">YOUR LITTLE GAME ACCOUNT MARKET</div>
+
  <p class="hero-text">
-  나만의 특별한 게임 계정을 만나보세요.<br>
-  CHERRY MARKET에 오신 것을 환영합니다. 💗
+  사이트에 등록되지 않은 돌계 및 기존처럼 카카오톡을 통한 구매 문의도 가능합니다.<br>
+  편하신 방법으로 문의해 주시면 친절하게 안내해 드리겠습니다. 💗
  </p>
 </header>
 
@@ -297,7 +313,6 @@ footer{
 
 <!-- 주의사항 -->
 <section class="section">
-
  <button type="button"
          class="notice-toggle"
          id="noticeToggle"
@@ -352,13 +367,12 @@ footer{
 
 <!-- 상품 목록 -->
 <section id="products-section">
-
  <h3>🛍️ 상품 목록</h3>
 
  <div class="tabs">
   <button type="button" class="active" data-game="전체">전체</button>
   <button type="button" data-game="프로젝트 세카이">프로젝트 세카이</button>
-  <button type="button" data-game="뱅드림! 걸즈 밴드 파티!">뱅드림</button>
+  <button type="button" data-game="뱅드림">뱅드림</button>
  </div>
 
  <input id="search" placeholder="상품명을 검색해 보세요.">
@@ -368,7 +382,6 @@ footer{
  <div id="products">
   <div class="empty">상품을 불러오는 중...</div>
  </div>
-
 </section>
 
 </main>
@@ -384,24 +397,13 @@ const SUPABASE_URL="https://aljwtofejtgpgpapkqpo.supabase.co";
 const SUPABASE_KEY="sb_publishable_8uvmVdY6qICfiXyF9vN7ew_l9BKcdz3";
 
 const $=id=>document.getElementById(id);
-const money=n=>Number(n||0).toLocaleString("ko-KR");
 
-let db=null;
 let products=[];
 let selectedGame="전체";
 let quantities={};
 
-// 주의사항 펼치기
-$("noticeToggle").addEventListener("click",function(){
- const content=$("noticeContent");
- const opened=content.style.display!=="block";
+const money=n=>Number(n||0).toLocaleString("ko-KR");
 
- content.style.display=opened?"block":"none";
- this.setAttribute("aria-expanded",String(opened));
- $("noticeArrow").textContent=opened?"－":"＋";
-});
-
-// HTML 특수문자 처리
 function esc(v){
  return String(v??"").replace(/[&<>"']/g,c=>({
   "&":"&amp;",
@@ -412,13 +414,54 @@ function esc(v){
  }[c]));
 }
 
-// 상품 화면 출력
+// 게임 이름 구분
+function getGameType(game){
+ const value=String(game||"").toLowerCase();
+
+ if(
+  value.includes("뱅드림")||
+  value.includes("bang dream")||
+  value.includes("bandori")||
+  value.includes("걸즈밴드")||
+  value.includes("걸즈 밴드")
+ ){
+  return "뱅드림";
+ }
+
+ if(
+  value.includes("프로젝트 세카이")||
+  value.includes("project sekai")||
+  value.includes("プロセカ")||
+  value.includes("프세카")
+ ){
+  return "프로젝트 세카이";
+ }
+
+ return value;
+}
+
+// 주의사항 펼치기 / 접기
+$("noticeToggle").addEventListener("click",function(){
+ const content=$("noticeContent");
+ const opened=content.style.display!=="block";
+
+ content.style.display=opened?"block":"none";
+ this.setAttribute("aria-expanded",String(opened));
+ $("noticeArrow").textContent=opened?"－":"＋";
+});
+
+// 상품 출력
 function render(){
  const keyword=$("search").value.trim().toLowerCase();
 
  const list=products.filter(p=>{
-  const gameMatch=selectedGame==="전체"||p.game===selectedGame;
-  const nameMatch=String(p.title||"").toLowerCase().includes(keyword);
+  const gameMatch=
+   selectedGame==="전체"||
+   getGameType(p.game)===getGameType(selectedGame);
+
+  const nameMatch=
+   String(p.title||"").toLowerCase().includes(keyword);
+
   return gameMatch&&nameMatch;
  });
 
@@ -439,13 +482,22 @@ function render(){
   return `
   <article class="product">
    <span class="game">${esc(p.game||"GAME")}</span>
+
    <div class="name">${esc(p.title)}</div>
-   <div class="meta">⭐ 4성 ${Number(p.stars)||0}개 · 재고 ${stock}개</div>
+
+   <div class="meta">
+    ⭐ 4성 ${Number(p.stars)||0}개 · 재고 ${stock}개
+   </div>
+
    <div class="price">${money(p.price)}원</div>
-   <div class="${sold?"status sold":"status"}">${sold?"품절":"판매 중"}</div>
+
+   <div class="${sold?"status sold":"status"}">
+    ${sold?"품절":"판매 중"}
+   </div>
 
    <div class="quantity">
     <strong>구매 수량</strong>
+
     <div class="stepper">
      <button type="button"
        data-id="${p.id}"
@@ -461,7 +513,9 @@ function render(){
     </div>
    </div>
 
-   <div class="subtotal">선택 금액 ${money(total)}원</div>
+   <div class="subtotal">
+    선택 금액 ${money(total)}원
+   </div>
 
    <button type="button"
      class="buy"
@@ -486,13 +540,15 @@ function changeQty(id,delta){
  render();
 }
 
-// 상품 버튼 이벤트
+// 상품 버튼
 $("products").addEventListener("click",function(e){
-
  const step=e.target.closest("button[data-id]");
 
  if(step){
-  changeQty(step.dataset.id,Number(step.dataset.delta));
+  changeQty(
+   step.dataset.id,
+   Number(step.dataset.delta)
+  );
   return;
  }
 
@@ -503,7 +559,8 @@ $("products").addEventListener("click",function(e){
   const qty=quantities[id]||0;
 
   if(qty>0){
-   location.href="order.html?product="+encodeURIComponent(id)+"&qty="+qty;
+   location.href=
+    "order.html?product="+encodeURIComponent(id)+"&qty="+qty;
   }
  }
 });
@@ -528,12 +585,11 @@ $("search").addEventListener("input",render);
 // 상품 불러오기
 async function loadProducts(){
  try{
-
   if(!window.supabase){
    throw new Error("Supabase 연결 스크립트를 불러오지 못했습니다.");
   }
 
-  db=window.supabase.createClient(
+  const db=window.supabase.createClient(
    SUPABASE_URL,
    SUPABASE_KEY
   );
@@ -549,7 +605,6 @@ async function loadProducts(){
   render();
 
  }catch(error){
-
   console.error("상품 조회 오류:",error);
 
   $("count").textContent="상품 조회 실패";
