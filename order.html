@@ -1,27 +1,38 @@
-
 <!DOCTYPE html>
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>상품 구매 | CHERRY MARKET</title>
+<title>구매 / 포인트 충전 | CHERRY MARKET</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;padding:20px;background:#fff7fa;color:#333;font-family:Arial,sans-serif}
-main{max-width:480px;margin:25px auto;background:white;padding:22px;border-radius:16px}
+body{margin:0;padding:16px;background:#fff7fa;color:#333;font-family:Arial,sans-serif}
+main{max-width:520px;margin:20px auto;background:white;padding:20px;border-radius:16px}
 h2{text-align:center;color:#e45b91}
-h3{margin-top:25px}
-input,select,button{width:100%;padding:13px;margin:7px 0;border:1px solid #ddd;border-radius:9px;font-size:15px}
+h3{margin-top:28px;border-bottom:1px solid #f5dce6;padding-bottom:9px}
+input,select,button{width:100%;padding:13px;margin:6px 0;border:1px solid #ddd;border-radius:9px;font-size:15px}
 button{background:#e45b91;color:white;border:0;font-weight:bold;cursor:pointer}
 button:disabled{opacity:.5}
 .secondary{background:#777}
 .balance{background:#fff0f6;padding:17px;border-radius:12px;text-align:center;margin:15px 0}
 .points{font-size:27px;font-weight:bold;color:#e45b91}
-.product{padding:13px;border:1px solid #f2d9e4;border-radius:10px;margin:10px 0}
-.order{padding:12px;background:#fff7fa;border-radius:9px;margin:8px 0;overflow-wrap:anywhere}
+.product,.cart-item,.order{padding:14px;border:1px solid #f2d9e4;border-radius:10px;margin:10px 0}
+.product strong{display:block}
+.product p{margin:7px 0;color:#777;font-size:13px}
+.price{color:#e45b91;font-weight:bold}
+.cart-item{background:#fffafd}
+.cart-item button{width:auto;padding:9px 13px;margin:3px}
+.cart-controls{display:flex;align-items:center;gap:6px}
+.cart-controls button{flex:1}
+.cart-controls select{flex:1}
+.order{background:#fff7fa;overflow-wrap:anywhere}
+.small{font-size:13px;color:#888;line-height:1.6}
 #message{white-space:pre-wrap;margin-top:12px;color:#d34b75;font-size:14px}
-.small{font-size:13px;color:#888}
+.total{font-size:21px;font-weight:bold;text-align:right;color:#e45b91;margin:15px 0}
+.section{padding-top:5px}
+.notice{background:#fff7fa;padding:12px;border-radius:9px;font-size:13px;color:#777;line-height:1.6}
+a{color:#d34b75}
 </style>
 </head>
 <body>
@@ -34,9 +45,11 @@ button:disabled{opacity:.5}
 <input id="password" type="password" placeholder="비밀번호">
 <button id="loginBtn">로그인</button>
 <button id="signupBtn" class="secondary">회원가입</button>
+<p class="small">구매 및 포인트 충전은 로그인 후 이용할 수 있습니다.</p>
 </section>
 
 <section id="shopArea" style="display:none">
+
 <div class="balance">
 <div>내 보유 포인트</div>
 <div class="points" id="points">조회 중...</div>
@@ -45,14 +58,41 @@ button:disabled{opacity:.5}
 <p id="userEmail" class="small"></p>
 <button id="logoutBtn" class="secondary">로그아웃</button>
 
-<h3>상품 구매</h3>
+<h3>🍒 상품 구매</h3>
 <div id="products">상품을 불러오는 중...</div>
 
-<select id="productSelect">
-<option value="">구매할 상품을 선택해 주세요.</option>
+<h3>🛒 장바구니</h3>
+<div id="cart">장바구니가 비어 있습니다.</div>
+<div class="total" id="cartTotal">총 0P</div>
+<button id="buyBtn">장바구니 상품 한 번에 구매하기</button>
+
+<div class="notice">
+상품별 수량을 선택해 장바구니에 담을 수 있습니다.
+한 번에 최대 20종류, 상품별 최대 10개까지 구매할 수 있습니다.
+</div>
+
+<h3 id="topup">💳 포인트 충전</h3>
+<div class="notice">
+충전 신청 후 관리자 확인 및 승인까지 완료되어야 포인트가 지급됩니다.
+<br>입금 계좌: [은행명 / 계좌번호 / 예금주 입력]
+</div>
+
+<label for="amount">충전 금액</label>
+<select id="amount">
+<option value="1000">1,000원</option>
+<option value="5000">5,000원</option>
+<option value="10000">10,000원</option>
+<option value="20000">20,000원</option>
+<option value="30000">30,000원</option>
+<option value="50000">50,000원</option>
+<option value="100000">100,000원</option>
 </select>
 
-<button id="buyBtn">포인트로 구매하기</button>
+<input id="depositor" type="text" placeholder="입금자명">
+<button id="topupBtn">충전 신청하기</button>
+
+<h3>충전 신청 내역</h3>
+<div id="topupHistory">내역을 불러오는 중...</div>
 
 <h3>최근 구매 내역</h3>
 <div id="orders">구매 내역을 불러오는 중...</div>
@@ -61,20 +101,18 @@ button:disabled{opacity:.5}
 구매한 계정 정보는 계정 확인 페이지에서 확인할 수 있습니다.
 </p>
 <button class="secondary" id="deliveryBtn">계정 정보 확인하기</button>
+
+</section>
+
+<section id="completeArea" style="display:none">
+<h3>🎉 구매 완료!</h3>
+<p class="small">구매한 상품별 주문번호입니다. 계정 확인 시 필요하니 보관해 주세요.</p>
+<div id="newOrders"></div>
+<button id="copyBtn" class="secondary">주문번호 전체 복사</button>
+<button id="goDeliveryBtn">계정 정보 확인하기</button>
 </section>
 
 <div id="message"></div>
-
-<section id="completeArea" style="display:none">
-<h3>구매 완료 🍒</h3>
-<div class="order">
-주문번호
-<strong id="newOrder"></strong>
-</div>
-<p id="newProduct"></p>
-<button id="copyBtn" class="secondary">주문번호 복사</button>
-<button id="goDeliveryBtn">계정 정보 확인하기</button>
-</section>
 </main>
 
 <script>
@@ -90,16 +128,19 @@ const $ = id => document.getElementById(id);
 
 let currentUser = null;
 let products = [];
-let latestOrderNumber = "";
+let cart = {};
+let latestOrderNumbers = [];
 
 function message(text) {
   $("message").textContent = text;
 }
 
+function won(value) {
+  return Number(value || 0).toLocaleString("ko-KR");
+}
+
 async function loadProfile() {
   if (!currentUser) return;
-
-  $("points").textContent = "조회 중...";
 
   const { data, error } = await db
     .from("profiles")
@@ -107,20 +148,13 @@ async function loadProfile() {
     .eq("id", currentUser.id)
     .maybeSingle();
 
-  if (error) {
+  if (error || !data) {
     $("points").textContent = "조회 실패";
-    message("포인트 조회 오류: " + error.message);
+    message("포인트 조회 오류: " + (error?.message || "회원 정보를 찾을 수 없습니다."));
     return;
   }
 
-  if (!data) {
-    $("points").textContent = "프로필 없음";
-    message("회원 포인트 정보를 찾을 수 없습니다.");
-    return;
-  }
-
-  $("points").textContent =
-    Number(data.points).toLocaleString("ko-KR") + "P";
+  $("points").textContent = won(data.points) + "P";
 }
 
 async function loadProducts() {
@@ -135,51 +169,156 @@ async function loadProducts() {
   }
 
   products = data || [];
+  renderProducts();
+  renderCart();
+}
 
-  $("products").replaceChildren();
-  $("productSelect").replaceChildren();
+function renderProducts() {
+  const area = $("products");
+  area.replaceChildren();
 
-  const firstOption = document.createElement("option");
-  firstOption.value = "";
-  firstOption.textContent = "구매할 상품을 선택해 주세요.";
-  $("productSelect").appendChild(firstOption);
+  if (products.length === 0) {
+    area.textContent = "등록된 상품이 없습니다.";
+    return;
+  }
 
   products.forEach(product => {
-    const item = document.createElement("div");
-    item.className = "product";
+    const box = document.createElement("div");
+    box.className = "product";
 
     const title = document.createElement("strong");
     title.textContent = product.title;
 
     const detail = document.createElement("p");
     detail.textContent =
-      "4성 " + product.stars + "개 · 재고 " +
-      product.stock + "개";
+      (product.game || "") +
+      " · 4성 " + product.stars + "개" +
+      " · 재고 " + product.stock + "개";
 
-    const price = document.createElement("strong");
-    price.textContent =
-      Number(product.price).toLocaleString("ko-KR") + "P";
+    const price = document.createElement("div");
+    price.className = "price";
+    price.textContent = won(product.price) + "P";
 
-    item.append(title, detail, price);
-    $("products").appendChild(item);
+    const status = document.createElement("p");
+    status.textContent =
+      Number(product.stock) > 0 ? "판매 중" : "품절";
 
-    const option = document.createElement("option");
-    option.value = product.id;
-    option.textContent =
-      product.title + " / " +
-      Number(product.price).toLocaleString("ko-KR") +
-      "P / 재고 " + product.stock;
+    const quantity = document.createElement("select");
+    quantity.setAttribute("aria-label", product.title + " 수량");
 
-    if (Number(product.stock) <= 0) {
-      option.disabled = true;
+    for (let i = 1; i <= 10; i++) {
+      const option = document.createElement("option");
+      option.value = i;
+      option.textContent = i + "개";
+      quantity.appendChild(option);
     }
 
-    $("productSelect").appendChild(option);
+    quantity.disabled = Number(product.stock) <= 0;
+
+    const add = document.createElement("button");
+    add.textContent = "장바구니 담기";
+    add.disabled = Number(product.stock) <= 0;
+
+    add.onclick = () => {
+      const qty = Number(quantity.value);
+      const current = Number(cart[product.id] || 0);
+
+      if (current + qty > 10) {
+        message("상품별 최대 구매 수량은 10개입니다.");
+        return;
+      }
+
+      if (current + qty > Number(product.stock)) {
+        message("현재 재고보다 많은 수량을 담을 수 없습니다.");
+        return;
+      }
+
+      cart[product.id] = current + qty;
+      renderCart();
+      message(product.title + " " + qty + "개를 장바구니에 담았습니다.");
+    };
+
+    box.append(title, detail, price, status, quantity, add);
+    area.appendChild(box);
+  });
+}
+
+function renderCart() {
+  const area = $("cart");
+  area.replaceChildren();
+
+  const entries = Object.entries(cart)
+    .filter(([id, qty]) => Number(qty) > 0);
+
+  let total = 0;
+
+  if (entries.length === 0) {
+    area.textContent = "장바구니가 비어 있습니다.";
+    $("cartTotal").textContent = "총 0P";
+    $("buyBtn").disabled = true;
+    return;
+  }
+
+  $("buyBtn").disabled = false;
+
+  entries.forEach(([id, qty]) => {
+    const product = products.find(p => p.id === id);
+    if (!product) return;
+
+    total += Number(product.price) * Number(qty);
+
+    const box = document.createElement("div");
+    box.className = "cart-item";
+
+    const title = document.createElement("strong");
+    title.textContent = product.title;
+
+    const price = document.createElement("p");
+    price.textContent = won(product.price) + "P / 개";
+
+    const controls = document.createElement("div");
+    controls.className = "cart-controls";
+
+    const minus = document.createElement("button");
+    minus.textContent = "−";
+    minus.onclick = () => {
+      cart[id] = Number(cart[id]) - 1;
+      if (cart[id] <= 0) delete cart[id];
+      renderCart();
+    };
+
+    const count = document.createElement("span");
+    count.textContent = qty + "개";
+
+    const plus = document.createElement("button");
+    plus.textContent = "+";
+    plus.onclick = () => {
+      if (Number(cart[id]) >= 10) {
+        message("상품별 최대 구매 수량은 10개입니다.");
+        return;
+      }
+      if (Number(cart[id]) >= Number(product.stock)) {
+        message("현재 재고가 부족합니다.");
+        return;
+      }
+      cart[id] = Number(cart[id]) + 1;
+      renderCart();
+    };
+
+    const remove = document.createElement("button");
+    remove.textContent = "삭제";
+    remove.className = "secondary";
+    remove.onclick = () => {
+      delete cart[id];
+      renderCart();
+    };
+
+    controls.append(minus, count, plus, remove);
+    box.append(title, price, controls);
+    area.appendChild(box);
   });
 
-  if (products.length === 0) {
-    $("products").textContent = "등록된 상품이 없습니다.";
-  }
+  $("cartTotal").textContent = "총 " + won(total) + "P";
 }
 
 async function loadOrders() {
@@ -190,17 +329,18 @@ async function loadOrders() {
     .select("order_number,product_title,price,status,created_at")
     .eq("user_id", currentUser.id)
     .order("created_at", { ascending: false })
-    .limit(20);
+    .limit(30);
 
   if (error) {
     $("orders").textContent = "주문 내역 조회 실패: " + error.message;
     return;
   }
 
-  $("orders").replaceChildren();
+  const area = $("orders");
+  area.replaceChildren();
 
   if (!data || data.length === 0) {
-    $("orders").textContent = "아직 구매 내역이 없습니다.";
+    area.textContent = "아직 구매 내역이 없습니다.";
     return;
   }
 
@@ -216,11 +356,51 @@ async function loadOrders() {
 
     const detail = document.createElement("p");
     detail.textContent =
-      Number(order.price).toLocaleString("ko-KR") +
-      "P · " + order.status;
+      won(order.price) + "P · " + order.status;
 
     box.append(title, number, detail);
-    $("orders").appendChild(box);
+    area.appendChild(box);
+  });
+}
+
+async function loadTopupHistory() {
+  if (!currentUser) return;
+
+  const { data, error } = await db
+    .from("topup_requests")
+    .select("amount,depositor_name,status,created_at")
+    .eq("user_id", currentUser.id)
+    .order("created_at", { ascending: false })
+    .limit(20);
+
+  if (error) {
+    $("topupHistory").textContent =
+      "충전 내역 조회 실패: " + error.message;
+    return;
+  }
+
+  const area = $("topupHistory");
+  area.replaceChildren();
+
+  if (!data || data.length === 0) {
+    area.textContent = "충전 신청 내역이 없습니다.";
+    return;
+  }
+
+  data.forEach(item => {
+    const box = document.createElement("div");
+    box.className = "order";
+
+    const amount = document.createElement("strong");
+    amount.textContent = won(item.amount) + "원";
+
+    const detail = document.createElement("p");
+    detail.textContent =
+      "입금자명: " + item.depositor_name +
+      " · 상태: " + item.status;
+
+    box.append(amount, detail);
+    area.appendChild(box);
   });
 }
 
@@ -240,13 +420,13 @@ async function refreshPage() {
 
   if (!currentUser) return;
 
-  $("userEmail").textContent =
-    currentUser.email + " 로그인 중";
+  $("userEmail").textContent = currentUser.email + " 로그인 중";
 
   await Promise.all([
     loadProfile(),
     loadProducts(),
-    loadOrders()
+    loadOrders(),
+    loadTopupHistory()
   ]);
 }
 
@@ -297,20 +477,26 @@ $("logoutBtn").onclick = async () => {
     return;
   }
 
+  cart = {};
   currentUser = null;
   await refreshPage();
   message("로그아웃했습니다.");
 };
 
 $("buyBtn").onclick = async () => {
-  const productId = $("productSelect").value;
+  const items = Object.entries(cart)
+    .filter(([id, qty]) => Number(qty) > 0)
+    .map(([product_id, quantity]) => ({
+      product_id,
+      quantity: Number(quantity)
+    }));
 
-  if (!productId) {
-    message("구매할 상품을 선택해 주세요.");
+  if (items.length === 0) {
+    message("장바구니가 비어 있습니다.");
     return;
   }
 
-  if (!confirm("선택한 상품을 포인트로 구매할까요?")) {
+  if (!confirm("장바구니 상품을 모두 구매할까요?")) {
     return;
   }
 
@@ -319,30 +505,58 @@ $("buyBtn").onclick = async () => {
 
   try {
     const { data, error } = await db.rpc(
-      "buy_with_points",
-      { p_product_id: productId }
+      "buy_cart_with_points",
+      { p_items: items }
     );
 
     if (error) {
-      message(error.message);
+      if (error.message.includes("포인트가 부족합니다")) {
+        const move = confirm(
+          "포인트가 부족합니다.\n포인트를 충전하시겠습니까?"
+        );
+
+        if (move) {
+          $("topup").scrollIntoView({ behavior: "smooth" });
+        }
+
+        message(error.message);
+        return;
+      }
+
+      message("구매 실패: " + error.message);
       return;
     }
 
-    const result = Array.isArray(data) ? data[0] : data;
-
-    if (!result || !result.order_number) {
+    if (!Array.isArray(data) || data.length === 0) {
       message("구매 결과를 확인할 수 없습니다.");
       return;
     }
 
-    latestOrderNumber = result.order_number;
+    latestOrderNumbers = data.map(item => item.order_number);
 
-    $("newOrder").textContent = result.order_number;
-    $("newProduct").textContent =
-      result.product_title + " / " +
-      Number(result.paid_price).toLocaleString("ko-KR") + "P";
+    const area = $("newOrders");
+    area.replaceChildren();
 
+    data.forEach(item => {
+      const box = document.createElement("div");
+      box.className = "order";
+
+      const title = document.createElement("strong");
+      title.textContent = item.product_title;
+
+      const number = document.createElement("p");
+      number.textContent = "주문번호: " + item.order_number;
+
+      const price = document.createElement("p");
+      price.textContent = won(item.paid_price) + "P";
+
+      box.append(title, number, price);
+      area.appendChild(box);
+    });
+
+    cart = {};
     $("completeArea").style.display = "block";
+    $("completeArea").scrollIntoView({ behavior: "smooth" });
 
     await Promise.all([
       loadProfile(),
@@ -355,17 +569,66 @@ $("buyBtn").onclick = async () => {
     message("오류: " + error.message);
   } finally {
     $("buyBtn").disabled = false;
+    renderCart();
+  }
+};
+
+$("topupBtn").onclick = async () => {
+  const amount = Number($("amount").value);
+  const depositor = $("depositor").value.trim();
+
+  if (!depositor) {
+    message("입금자명을 입력해 주세요.");
+    return;
+  }
+
+  if (!Number.isInteger(amount) || amount < 1000 || amount % 1000 !== 0) {
+    message("충전 금액을 확인해 주세요.");
+    return;
+  }
+
+  if (!confirm(won(amount) + "원 충전을 신청할까요?")) {
+    return;
+  }
+
+  $("topupBtn").disabled = true;
+  message("충전 신청 중...");
+
+  try {
+    const { error } = await db
+      .from("topup_requests")
+      .insert({
+        user_id: currentUser.id,
+        amount: amount,
+        depositor_name: depositor,
+        status: "pending"
+      });
+
+    if (error) {
+      message("충전 신청 실패: " + error.message);
+      return;
+    }
+
+    $("depositor").value = "";
+    message("충전 신청이 완료되었습니다. 관리자 승인 후 포인트가 지급됩니다.");
+    await loadTopupHistory();
+  } catch (error) {
+    message("오류: " + error.message);
+  } finally {
+    $("topupBtn").disabled = false;
   }
 };
 
 $("copyBtn").onclick = async () => {
-  if (!latestOrderNumber) return;
+  if (!latestOrderNumbers.length) return;
+
+  const text = latestOrderNumbers.join("\n");
 
   try {
-    await navigator.clipboard.writeText(latestOrderNumber);
-    message("주문번호를 복사했습니다.");
+    await navigator.clipboard.writeText(text);
+    message("주문번호를 모두 복사했습니다.");
   } catch {
-    message("주문번호: " + latestOrderNumber);
+    message("주문번호:\n" + text);
   }
 };
 
@@ -381,6 +644,12 @@ db.auth.onAuthStateChange(() => {
 });
 
 refreshPage();
+
+if (location.hash === "#topup") {
+  setTimeout(() => {
+    $("topup").scrollIntoView({ behavior: "smooth" });
+  }, 700);
+}
 </script>
 </body>
 </html>
