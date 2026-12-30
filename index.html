@@ -10,135 +10,48 @@
 <style>
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{
- margin:0;background:#fff8fb;color:#49343e;
- font-family:Arial,"Noto Sans KR",sans-serif;
-}
-button,input{font-family:inherit}
-header{
- padding:65px 20px 55px;text-align:center;
- background:linear-gradient(145deg,#fce5ed,#f6c8d9,#f9e4ec);
-}
-.logo{
- font-size:34px;font-weight:900;letter-spacing:2px;
- color:#a63d62;
-}
-.subtitle{
- margin-top:10px;font-size:10px;letter-spacing:3px;
- color:#986276;
-}
-.hero-text{
- margin:25px 0 0;font-size:14px;line-height:1.8;
- color:#80566a;
-}
+body{margin:0;background:#fff8fb;color:#49343e;font-family:Arial,"Noto Sans KR",sans-serif}
+header{padding:65px 20px 45px;text-align:center;background:linear-gradient(145deg,#fce5ed,#f6c8d9,#f9e4ec)}
+.logo{font-size:34px;font-weight:900;letter-spacing:2px;color:#a63d62}
+.subtitle{margin-top:10px;font-size:10px;letter-spacing:3px;color:#986276}
+.hero-text{margin:25px 0 0;font-size:14px;line-height:1.8;color:#80566a}
 main{max-width:780px;margin:0 auto;padding:22px 16px 40px}
-.hero-buttons{
- display:flex;gap:10px;margin-top:25px;
-}
-.main-btn{
- flex:1;text-align:center;text-decoration:none;
- padding:15px 8px;border-radius:12px;
- font-size:13px;font-weight:bold;
-}
-.primary{background:#bd587c;color:white}
-.secondary{background:white;color:#a7476a;border:1px solid #edc7d5}
-.section{
- background:white;border:1px solid #f1dce4;
- border-radius:16px;padding:20px;margin:17px 0;
- box-shadow:0 4px 15px rgba(180,100,130,.05);
-}
-.section-title{
- margin:0 0 13px;color:#a7476a;font-size:16px;
-}
-.signup-text{
- font-size:13px;line-height:1.8;color:#765966;
- margin:0;
-}
-.kakao{
- display:block;margin-top:15px;padding:14px;
- border-radius:10px;background:#fff0b8;
- color:#634b20;text-decoration:none;
- text-align:center;font-size:13px;font-weight:bold;
-}
-.notice-toggle{
- width:100%;border:0;background:#fff0f5;
- color:#a7476a;padding:15px;border-radius:11px;
- font-weight:bold;font-size:14px;text-align:left;
- display:flex;justify-content:space-between;
- align-items:center;cursor:pointer;
-}
-.notice-content{
- display:none;margin-top:15px;
-}
+.section{background:white;border:1px solid #f1dce4;border-radius:16px;padding:20px;margin:17px 0;box-shadow:0 4px 15px rgba(180,100,130,.05)}
+.section-title{margin:0 0 13px;color:#a7476a;font-size:16px}
+.signup-text{font-size:13px;line-height:1.8;color:#765966;margin:0}
+.access-notice{margin-top:14px;padding:13px;background:#fff0f5;border-radius:10px;color:#a7476a;font-size:12px;line-height:1.8;text-align:center;font-weight:bold}
+.kakao{display:block;margin-top:15px;padding:14px;border-radius:10px;background:#fff0b8;color:#634b20;text-decoration:none;text-align:center;font-size:13px;font-weight:bold}
+.notice-toggle{width:100%;border:0;background:#fff0f5;color:#a7476a;padding:15px;border-radius:11px;font-weight:bold;font-size:14px;text-align:left;display:flex;justify-content:space-between;align-items:center;cursor:pointer}
+.notice-content{display:none;margin-top:15px}
 .notice-content.open{display:block}
-.notice-group{
- padding:13px 0;border-bottom:1px solid #f4e5eb;
-}
+.notice-group{padding:13px 0;border-bottom:1px solid #f4e5eb}
 .notice-group:last-child{border-bottom:0}
-.notice-group h4{
- margin:0 0 10px;font-size:14px;color:#a7476a;
-}
-.notice-group p{
- font-size:12px;line-height:1.8;
- color:#765966;margin:6px 0;
-}
+.notice-group h4{margin:0 0 10px;font-size:14px;color:#a7476a}
+.notice-group p{font-size:12px;line-height:1.8;color:#765966;margin:6px 0}
 .notice-group strong{color:#ad456c}
 h3{color:#754052}
 .tabs{display:flex;gap:7px;margin:15px 0}
-.tabs button{
- flex:1;padding:12px 4px;border:1px solid #edc5d3;
- background:white;color:#88445d;border-radius:9px;
- font-weight:bold;font-size:12px;
-}
+.tabs button{flex:1;padding:12px 4px;border:1px solid #edc5d3;background:white;color:#88445d;border-radius:9px;font-weight:bold;font-size:12px}
 .tabs button.active{background:#bd587c;color:white}
-input{
- width:100%;padding:14px;border:1px solid #e8cbd5;
- border-radius:10px;font-size:14px;background:white;
-}
-.product{
- background:white;border:1px solid #f0dce3;
- border-radius:13px;padding:16px;margin:12px 0;
-}
-.game{
- font-size:11px;color:#b04c72;background:#fff0f5;
- padding:5px 8px;border-radius:6px;
-}
+input{width:100%;padding:14px;border:1px solid #e8cbd5;border-radius:10px;font-size:14px;background:white}
+.product{background:white;border:1px solid #f0dce3;border-radius:13px;padding:16px;margin:12px 0}
+.game{font-size:11px;color:#b04c72;background:#fff0f5;padding:5px 8px;border-radius:6px}
 .name{font-size:16px;font-weight:bold;margin:12px 0}
 .meta{font-size:12px;color:#987b87}
 .price{font-size:18px;font-weight:bold;color:#b3436d;margin-top:12px}
 .status{font-size:11px;color:#27865d}
 .sold{color:#999}
-.quantity{
- display:flex;align-items:center;justify-content:space-between;
- margin-top:15px;padding-top:12px;border-top:1px solid #f5e8ed;
-}
+.quantity{display:flex;align-items:center;justify-content:space-between;margin-top:15px;padding-top:12px;border-top:1px solid #f5e8ed}
 .stepper{display:flex;align-items:center;gap:12px}
-.stepper button{
- width:36px;height:36px;border:0;border-radius:9px;
- background:#fff0f5;color:#b3436d;font-size:22px;font-weight:bold;
-}
+.stepper button{width:36px;height:36px;border:0;border-radius:9px;background:#fff0f5;color:#b3436d;font-size:22px;font-weight:bold}
 .stepper button:disabled{opacity:.35}
 .qty{font-weight:bold;min-width:18px;text-align:center}
 .subtotal{text-align:right;color:#b3436d;font-weight:bold;margin-top:10px}
-.buy{
- width:100%;border:0;border-radius:9px;padding:13px;
- margin-top:12px;background:#bd587c;color:white;
- font-weight:bold;font-size:14px;
-}
+.buy{width:100%;border:0;border-radius:9px;padding:13px;margin-top:12px;background:#bd587c;color:white;font-weight:bold;font-size:14px}
 .buy:disabled{background:#ccc}
-.empty{
- text-align:center;padding:30px;background:white;
- border-radius:12px;color:#987b87;
-}
-footer{
- text-align:center;padding:30px;color:#b28b9a;font-size:11px;
- line-height:1.8;
-}
-@media(max-width:380px){
- .logo{font-size:29px}
- .hero-buttons{gap:7px}
- .main-btn{font-size:12px}
-}
+.empty{text-align:center;padding:30px;background:white;border-radius:12px;color:#987b87}
+footer{text-align:center;padding:30px;color:#b28b9a;font-size:11px;line-height:1.8}
+@media(max-width:380px){.logo{font-size:29px}.section{padding:16px}}
 </style>
 </head>
 
@@ -155,11 +68,6 @@ footer{
 
 <main>
 
-<div class="hero-buttons">
- <a class="main-btn primary" href="#products-section">🍒 상품 둘러보기</a>
- <a class="main-btn secondary" href="order.html">장바구니 / 구매하기</a>
-</div>
-
 <section class="section">
  <h3 class="section-title">💌 회원가입 안내</h3>
  <p class="signup-text">
@@ -167,16 +75,18 @@ footer{
   아래 카카오톡 오픈채팅으로 문의해 주세요.<br>
   가입 관련 문의를 남겨 주시면 확인 후 회원가입을 도와드리겠습니다. 💗
  </p>
- <a class="kakao"
-    href="https://open.kakao.com/o/sN5hxP3i"
-    target="_blank" rel="noopener noreferrer">
+
+ <a class="kakao" href="https://open.kakao.com/o/sN5hxP3i" target="_blank" rel="noopener noreferrer">
   💬 CHERRY MARKET 가입 문의하기
  </a>
+
+ <div class="access-notice">
+  🔒 해당 페이지는 회원가입 후 포인트 충전을 완료하신 분들에 한해 이용하실 수 있습니다.
+ </div>
 </section>
 
 <section class="section">
- <button type="button" class="notice-toggle" id="noticeToggle"
-         aria-expanded="false" aria-controls="noticeContent">
+ <button type="button" class="notice-toggle" id="noticeToggle" aria-expanded="false">
   <span>⚠️ 주의사항 및 충전 안내 확인하기</span>
   <span id="noticeArrow">＋</span>
  </button>
@@ -199,7 +109,7 @@ footer{
 </section>
 
 <section id="products-section">
- <h3>🛍️ 상품 둘러보기</h3>
+ <h3>🛍️ 상품 목록</h3>
 
  <div class="tabs">
   <button class="active" data-game="전체">전체</button>
@@ -214,9 +124,6 @@ footer{
   <div class="empty">상품을 불러오는 중...</div>
  </div>
 </section>
-
-<a class="main-btn primary" style="display:block;margin-top:22px"
-   href="order.html">구매 페이지로 이동하기 →</a>
 
 </main>
 
@@ -244,13 +151,12 @@ function esc(v){
  }[c]));
 }
 
-// 주의사항 펼치기 / 접기
-$("noticeToggle").onclick=()=>{
+$("noticeToggle").addEventListener("click",()=>{
  const content=$("noticeContent");
  const opened=content.classList.toggle("open");
  $("noticeToggle").setAttribute("aria-expanded",String(opened));
  $("noticeArrow").textContent=opened?"－":"＋";
-};
+});
 
 function render(){
  const keyword=$("search").value.trim().toLowerCase();
