@@ -4,479 +4,169 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#fff4f7">
 <title>CHERRY MARKET</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
 *{box-sizing:border-box}
-
-body{
-  margin:0;
-  background:#fff7fa;
-  color:#46323b;
-  font-family:Arial,"Noto Sans KR",sans-serif;
-}
-
-header{
-  background:linear-gradient(135deg,#f9dce7,#f5c9d9);
-  padding:38px 18px 32px;
-  text-align:center;
-}
-
-.logo{
-  color:#a63d62;
-  font-size:30px;
-  font-weight:900;
-  letter-spacing:3px;
-  margin:0;
-}
-
-.subtitle{
-  color:#89566b;
-  font-size:11px;
-  letter-spacing:2px;
-  margin-top:10px;
-}
-
-.header-text{
-  margin-top:18px;
-  font-size:13px;
-  color:#805568;
-}
-
-main{
-  max-width:850px;
-  margin:25px auto;
-  padding:0 16px;
-}
-
-.purchase-banner{
-  display:block;
-  background:#bd587c;
-  color:white;
-  text-decoration:none;
-  text-align:center;
-  padding:17px;
-  border-radius:13px;
-  font-size:16px;
-  font-weight:bold;
-  box-shadow:0 5px 14px rgba(189,88,124,.15);
-  margin-bottom:22px;
-}
-
-.purchase-banner:active{
-  transform:scale(.99);
-}
-
-.section-title{
-  font-size:18px;
-  font-weight:bold;
-  margin:25px 0 14px;
-  color:#754052;
-}
-
-.tabs{
-  display:flex;
-  gap:8px;
-  margin-bottom:15px;
-}
-
-.tabs button{
-  flex:1;
-  border:1px solid #edc5d3;
-  background:white;
-  color:#88445d;
-  border-radius:10px;
-  padding:12px 5px;
-  font-size:13px;
-  font-weight:bold;
-  cursor:pointer;
-}
-
-.tabs button.active{
-  background:#bd587c;
-  color:white;
-  border-color:#bd587c;
-}
-
-.search-box{
-  position:relative;
-  margin-bottom:15px;
-}
-
-.search-box input{
-  width:100%;
-  padding:15px;
-  border:1px solid #e8cbd5;
-  border-radius:11px;
-  font-size:14px;
-  outline:none;
-  background:white;
-}
-
-.search-box input:focus{
-  border-color:#bd587c;
-}
-
-.summary{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  color:#987b87;
-  font-size:12px;
-  margin:15px 2px;
-}
-
-.product{
-  background:white;
-  border:1px solid #f0dce3;
-  border-radius:13px;
-  padding:17px;
-  margin-bottom:12px;
-  box-shadow:0 3px 10px rgba(130,70,90,.035);
-}
-
-.product-top{
-  display:flex;
-  align-items:center;
-  flex-wrap:wrap;
-  gap:7px;
-}
-
-.game{
-  background:#fff0f5;
-  color:#b04c72;
-  padding:5px 8px;
-  border-radius:6px;
-  font-size:10px;
-  font-weight:bold;
-}
-
-.name{
-  width:100%;
-  font-size:16px;
-  font-weight:bold;
-  line-height:1.5;
-  margin:5px 0;
-  overflow-wrap:anywhere;
-}
-
-.stock,.status{
-  font-size:11px;
-  padding:5px 8px;
-  border-radius:6px;
-  background:#f8edf1;
-  color:#8b5368;
-}
-
-.status.sold{
-  background:#eee;
-  color:#888;
-}
-
-.product-bottom{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:10px;
-  margin-top:15px;
-  padding-top:12px;
-  border-top:1px solid #f5e8ed;
-}
-
-.detail{
-  color:#967987;
-  font-size:12px;
-}
-
-.price{
-  color:#b3436d;
-  font-size:17px;
-  font-weight:bold;
-  white-space:nowrap;
-}
-
-.product-button{
-  display:block;
-  width:100%;
-  margin-top:13px;
-  padding:11px;
-  background:#fff0f5;
-  color:#b3436d;
-  border-radius:9px;
-  text-decoration:none;
-  text-align:center;
-  font-size:13px;
-  font-weight:bold;
-}
-
-.product-button.sold{
-  background:#eee;
-  color:#888;
-}
-
-.empty{
-  background:white;
-  padding:35px 15px;
-  border:1px solid #f0dce3;
-  border-radius:12px;
-  text-align:center;
-  color:#987b87;
-  font-size:13px;
-  line-height:1.8;
-}
-
-footer{
-  text-align:center;
-  padding:35px 10px;
-  color:#b28b9a;
-  font-size:11px;
-  line-height:1.8;
-}
-
-footer a{
-  color:#a63d62;
-  text-decoration:none;
-}
-
-@media(max-width:480px){
-  header{padding:32px 15px}
-  .logo{font-size:26px}
-  main{margin:20px auto}
-}
+body{margin:0;background:#fff7fa;color:#46323b;font-family:Arial,"Noto Sans KR",sans-serif}
+header{background:linear-gradient(135deg,#f9dce7,#f5c9d9);padding:35px 15px;text-align:center}
+.logo{font-size:29px;font-weight:900;color:#a63d62;letter-spacing:2px}
+.subtitle{font-size:11px;color:#89566b;letter-spacing:2px;margin-top:8px}
+main{max-width:850px;margin:24px auto;padding:0 15px}
+.banner{display:block;background:#bd587c;color:white;text-decoration:none;text-align:center;padding:16px;border-radius:12px;font-weight:bold;margin-bottom:22px}
+h3{color:#754052}
+.tabs{display:flex;gap:7px;margin:15px 0}
+.tabs button{flex:1;padding:12px 4px;border:1px solid #edc5d3;background:white;color:#88445d;border-radius:9px;font-weight:bold}
+.tabs button.active{background:#bd587c;color:white}
+input{width:100%;padding:14px;border:1px solid #e8cbd5;border-radius:10px;font-size:14px}
+.product{background:white;border:1px solid #f0dce3;border-radius:13px;padding:16px;margin:12px 0}
+.game{font-size:11px;color:#b04c72;background:#fff0f5;padding:5px 8px;border-radius:6px}
+.name{font-size:16px;font-weight:bold;margin:12px 0}
+.meta{font-size:12px;color:#987b87}
+.price{font-size:18px;font-weight:bold;color:#b3436d;margin-top:12px}
+.status{font-size:11px;color:#27865d}
+.sold{color:#999}
+.quantity{display:flex;align-items:center;justify-content:space-between;margin-top:15px;padding-top:12px;border-top:1px solid #f5e8ed}
+.stepper{display:flex;align-items:center;gap:12px}
+.stepper button{width:36px;height:36px;border:0;border-radius:9px;background:#fff0f5;color:#b3436d;font-size:22px;font-weight:bold}
+.stepper button:disabled{opacity:.35}
+.qty{font-weight:bold;min-width:18px;text-align:center}
+.subtotal{text-align:right;color:#b3436d;font-weight:bold;margin-top:10px}
+.buy{width:100%;border:0;border-radius:9px;padding:13px;margin-top:12px;background:#bd587c;color:white;font-weight:bold;font-size:14px}
+.buy:disabled{background:#ccc}
+.empty{text-align:center;padding:30px;background:white;border-radius:12px;color:#987b87}
+footer{text-align:center;padding:30px;color:#b28b9a;font-size:11px}
 </style>
 </head>
-
 <body>
-
 <header>
-  <h1 class="logo">🍒 CHERRY MARKET</h1>
+  <div class="logo">🍒 CHERRY MARKET</div>
   <div class="subtitle">YOUR LITTLE GAME ACCOUNT MARKET</div>
-  <div class="header-text">
-    나만의 게임 계정을 만나보세요.
-  </div>
 </header>
-
 <main>
+<a class="banner" href="order.html">🍒 장바구니 / 포인트 충전 / 구매 내역</a>
 
-  <a class="purchase-banner" href="order.html">
-    🍒 상품 구매 / 포인트 충전
-  </a>
+<h3>상품 둘러보기</h3>
+<div class="tabs">
+  <button class="active" data-game="전체">전체</button>
+  <button data-game="프로젝트 세카이">프로젝트 세카이</button>
+  <button data-game="뱅드림! 걸즈 밴드 파티!">뱅드림</button>
+</div>
 
-  <div class="section-title">상품 둘러보기</div>
+<input id="search" placeholder="상품명을 검색해 보세요.">
 
-  <div class="tabs">
-    <button class="active" data-game="전체">전체</button>
-    <button data-game="프로젝트 세카이">프로젝트 세카이</button>
-    <button data-game="뱅드림! 걸즈 밴드 파티!">뱅드림</button>
-  </div>
+<p id="count" class="meta">상품을 불러오는 중...</p>
+<div id="products"><div class="empty">불러오는 중...</div></div>
 
-  <div class="search-box">
-    <input
-      id="search"
-      type="search"
-      placeholder="상품명을 검색해 보세요."
-      autocomplete="off"
-    >
-  </div>
-
-  <div class="summary">
-    <span id="resultCount">상품을 불러오는 중...</span>
-    <span>CHERRY MARKET</span>
-  </div>
-
-  <div id="products">
-    <div class="empty">상품을 불러오는 중입니다.</div>
-  </div>
-
-  <a class="purchase-banner" href="order.html" style="margin-top:22px">
-    구매하러 가기 →
-  </a>
-
+<a class="banner" href="order.html">구매 페이지로 이동하기 →</a>
 </main>
-
-<footer>
-  CHERRY MARKET © 2026
-  <br>
-  PROJECT SEKAI · BAN​​G DREAM
-  <br>
-  <a href="delivery.html">구매 계정 확인</a>
-</footer>
+<footer>CHERRY MARKET © 2026<br>PROJECT SEKAI · BANG DREAM</footer>
 
 <script>
-const SUPABASE_URL =
-  "https://aljwtofejtgpgpapkqpo.supabase.co";
+const URL="https://aljwtofejtgpgpapkqpo.supabase.co";
+const KEY="sb_publishable_8uvmVdY6qICfiXyF9vN7ew_l9BKcdz3";
+const db=supabase.createClient(URL,KEY);
 
-const SUPABASE_KEY =
-  "sb_publishable_8uvmVdY6qICfiXyF9vN7ew_l9BKcdz3";
+let products=[];
+let selectedGame="전체";
+let quantities={};
 
-const db = supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
+const $=id=>document.getElementById(id);
+const money=n=>Number(n||0).toLocaleString("ko-KR");
 
-let products = [];
-let selectedGame = "전체";
-
-const area = document.getElementById("products");
-const search = document.getElementById("search");
-const resultCount = document.getElementById("resultCount");
-
-function escapeHTML(value){
-  return String(value ?? "").replace(/[&<>"']/g, c => ({
-    "&":"&amp;",
-    "<":"&lt;",
-    ">":"&gt;",
-    '"':"&quot;",
-    "'":"&#39;"
-  }[c]));
+function esc(v){
+ return String(v??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
 }
-
-function formatPrice(value){
-  return Number(value || 0).toLocaleString("ko-KR");
-}
-
-function gameName(game){
-  if(game === "프로젝트 세카이"){
-    return "PROJECT SEKAI";
-  }
-
-  if(game === "뱅드림! 걸즈 밴드 파티!"){
-    return "BANG DREAM";
-  }
-
-  return game || "GAME";
-}
-
-function changeGame(game,button){
-  selectedGame = game;
-
-  document.querySelectorAll(".tabs button").forEach(btn => {
-    btn.classList.remove("active");
-  });
-
-  button.classList.add("active");
-  render();
-}
-
-document.querySelectorAll(".tabs button").forEach(button => {
-  button.addEventListener("click", () => {
-    changeGame(button.dataset.game,button);
-  });
-});
-
-search.addEventListener("input",render);
 
 function render(){
-  const keyword = search.value.trim().toLowerCase();
+ const keyword=$("search").value.trim().toLowerCase();
+ const list=products.filter(p=>
+  (selectedGame==="전체"||p.game===selectedGame)&&
+  String(p.title||"").toLowerCase().includes(keyword)
+ );
 
-  const filtered = products.filter(product => {
-    const gameMatch =
-      selectedGame === "전체" ||
-      product.game === selectedGame;
+ $("count").textContent="총 "+list.length+"개 상품";
 
-    const searchMatch =
-      String(product.title || "").toLowerCase().includes(keyword);
+ if(!list.length){
+  $("products").innerHTML='<div class="empty">등록된 상품이 없습니다.</div>';
+  return;
+ }
 
-    return gameMatch && searchMatch;
-  });
+ $("products").innerHTML=list.map(p=>{
+  const stock=Math.max(0,Number(p.stock)||0);
+  const qty=quantities[p.id]||0;
+  const sold=stock===0;
+  const total=Number(p.price)*qty;
 
-  resultCount.textContent =
-    "총 " + filtered.length + "개 상품";
+  return `
+  <article class="product">
+   <span class="game">${esc(p.game||"GAME")}</span>
+   <div class="name">${esc(p.title)}</div>
+   <div class="meta">⭐ 4성 ${Number(p.stars)||0}개 · 재고 ${stock}개</div>
+   <div class="price">${money(p.price)}원</div>
+   <div class="${sold?"status sold":"status"}">${sold?"품절":"판매 중"}</div>
 
-  if(filtered.length === 0){
-    area.innerHTML = `
-      <div class="empty">
-        등록된 상품이 없습니다.
-        <br>
-        다른 카테고리나 검색어를 이용해 주세요.
-      </div>
-    `;
-    return;
-  }
+   <div class="quantity">
+    <strong>구매 수량</strong>
+    <div class="stepper">
+     <button onclick="changeQty('${p.id}',-1)" ${qty<=0?"disabled":""}>−</button>
+     <span class="qty">${qty}</span>
+     <button onclick="changeQty('${p.id}',1)" ${sold||qty>=Math.min(stock,10)?"disabled":""}>+</button>
+    </div>
+   </div>
 
-  area.innerHTML = filtered.map(product => {
-    const stock = Math.max(0,Number(product.stock) || 0);
-    const sold = stock <= 0;
-
-    return `
-      <article class="product">
-        <div class="product-top">
-          <span class="game">
-            ${escapeHTML(gameName(product.game))}
-          </span>
-
-          <span class="stock">
-            재고 ${stock}개
-          </span>
-
-          <span class="status ${sold ? "sold" : ""}">
-            ${sold ? "품절" : "판매 중"}
-          </span>
-        </div>
-
-        <div class="name">
-          ${escapeHTML(product.title)}
-        </div>
-
-        <div class="product-bottom">
-          <span class="detail">
-            ⭐ 4성 ${Number(product.stars) || 0}개
-          </span>
-
-          <span class="price">
-            ${formatPrice(product.price)}원
-          </span>
-        </div>
-
-        <a
-          class="product-button ${sold ? "sold" : ""}"
-          href="order.html"
-        >
-          ${sold ? "상품 정보 보기" : "구매 페이지로 이동 →"}
-        </a>
-      </article>
-    `;
-  }).join("");
+   <div class="subtotal">선택 금액 ${money(total)}원</div>
+   <button class="buy" onclick="goBuy('${p.id}')" ${qty<=0||sold?"disabled":""}>
+    ${sold?"품절":"선택 상품 구매하기"}
+   </button>
+  </article>`;
+ }).join("");
 }
 
-async function loadProducts(){
-  area.innerHTML = `
-    <div class="empty">상품을 불러오는 중입니다.</div>
-  `;
+function changeQty(id,delta){
+ const p=products.find(x=>x.id===id);
+ if(!p)return;
+ const next=(quantities[id]||0)+delta;
+ if(next<0||next>Math.min(Number(p.stock),10))return;
+ quantities[id]=next;
+ render();
+}
 
-  resultCount.textContent = "불러오는 중...";
+function goBuy(id){
+ const qty=quantities[id]||0;
+ if(qty<1)return;
+ location.href="order.html?product="+encodeURIComponent(id)+"&qty="+qty;
+}
 
-  const {data,error} = await db
-    .from("products")
-    .select("id,game,title,stars,price,stock,created_at")
-    .order("created_at",{ascending:false});
-
-  if(error){
-    area.innerHTML = `
-      <div class="empty">
-        상품을 불러오지 못했습니다.
-        <br>
-        잠시 후 다시 시도해 주세요.
-        <br><br>
-        <button onclick="loadProducts()">
-          다시 불러오기
-        </button>
-      </div>
-    `;
-
-    resultCount.textContent = "조회 오류";
-    console.error(error);
-    return;
-  }
-
-  products = data || [];
+document.querySelectorAll(".tabs button").forEach(btn=>{
+ btn.onclick=()=>{
+  selectedGame=btn.dataset.game;
+  document.querySelectorAll(".tabs button").forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");
   render();
+ };
+});
+
+$("search").addEventListener("input",render);
+
+async function loadProducts(){
+ const {data,error}=await db.from("products")
+  .select("id,game,title,stars,price,stock,created_at")
+  .order("created_at",{ascending:false});
+
+ if(error){
+  $("products").innerHTML='<div class="empty">상품을 불러오지 못했습니다. 새로고침해 주세요.</div>';
+  $("count").textContent="조회 실패";
+  console.error(error);
+  return;
+ }
+ products=data||[];
+ render();
 }
 
 loadProducts();
 </script>
-
 </body>
 </html>
