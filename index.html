@@ -1,1 +1,128 @@
-Add index.html
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CHERRY MARKET</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff8fa;color:#34252b;font-family:Arial,sans-serif}
+header{background:#f7dce5;padding:28px 18px;text-align:center}
+header h1{margin:0;color:#a63d62;font-size:27px;letter-spacing:2px}
+header p{margin:8px 0 0;font-size:12px;color:#805568}
+main{max-width:850px;margin:25px auto;padding:0 16px}
+.tabs{display:flex;gap:8px;margin-bottom:18px}
+.tabs button{flex:1;padding:12px;border:1px solid #edc5d3;background:white;border-radius:10px;color:#88445d}
+.tabs button.active{background:#bd587c;color:white}
+input{width:100%;padding:13px;border:1px solid #e8cbd5;border-radius:9px;margin-bottom:18px;font-size:14px}
+.product{background:white;border:1px solid #f0dce3;border-radius:12px;padding:17px;margin-bottom:12px}
+.top{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.name{font-weight:bold;font-size:16px}
+.stock,.status{font-size:11px;padding:4px 7px;border-radius:5px;background:#f8edf1;color:#8b5368}
+.status.sold{background:#eee;color:#888}
+.bottom{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:13px;color:#8b6876}
+.price{font-size:16px;font-weight:bold;color:#b3436d}
+#message{text-align:center;padding:30px;color:#987b87}
+footer{text-align:center;padding:35px 10px;color:#b28b9a;font-size:11px}
+</style>
+</head>
+<body>
+<header>
+<h1>CHERRY MARKET</h1>
+<p>YOUR LITTLE GAME ACCOUNT MARKET</p>
+</header>
+
+<main>
+<div class="tabs">
+<button class="active" onclick="changeGame('전체',this)">전체</button>
+<button onclick="changeGame('프로젝트 세카이',this)">프로젝트 세카이</button>
+<button onclick="changeGame('뱅드림! 걸즈 밴드 파티!',this)">뱅드림</button>
+</div>
+
+<input id="search" placeholder="상품명을 검색해 보세요." oninput="render()">
+<div id="products"></div>
+</main>
+
+<footer>CHERRY MARKET © 2026</footer>
+
+<script>
+const SUPABASE_URL = "https://aljwtofejtgpgpapkqpo.supabase.co";
+const SUPABASE_KEY = "sb_publishable_8uvmVdY6qICfiXyF9vN7ew_l9BKcdz3";
+
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let products = [];
+let selectedGame = "전체";
+
+async function loadProducts(){
+  const area = document.getElementById("products");
+  area.innerHTML = '<div id="message">상품을 불러오는 중...</div>';
+
+  const {data,error} = await db
+    .from("products")
+    .select("*")
+    .order("created_at",{ascending:false});
+
+  if(error){
+    area.innerHTML = '<div id="message">상품을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.</div>';
+    return;
+  }
+
+  products = data || [];
+  render();
+}
+
+function changeGame(game,button){
+  selectedGame = game;
+  document.querySelectorAll(".tabs button").forEach(b=>b.classList.remove("active"));
+  button.classList.add("active");
+  render();
+}
+
+function render(){
+  const keyword = document.getElementById("search").value.trim().toLowerCase();
+  const area = document.getElementById("products");
+
+  const filtered = products.filter(p=>{
+    const gameMatch = selectedGame === "전체" || p.game === selectedGame;
+    const searchMatch = (p.title || "").toLowerCase().includes(keyword);
+    return gameMatch && searchMatch;
+  });
+
+  if(filtered.length === 0){
+    area.innerHTML = '<div id="message">등록된 상품이 없어요.</div>';
+    return;
+  }
+
+  area.innerHTML = filtered.map(p=>{
+    const stock = Number(p.stock) || 0;
+    const sold = stock <= 0;
+
+    return `
+      <div class="product">
+        <div class="top">
+          <span class="name">${escapeHTML(p.title)}</span>
+          <span class="stock">재고 ${stock}</span>
+          <span class="status ${sold?'sold':''}">${sold?'품절':'판매 중'}</span>
+        </div>
+        <div class="bottom">
+          <span>4성 ${Number(p.stars)||0}개</span>
+          <span class="price">${Number(p.price).toLocaleString("ko-KR")}원</span>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function escapeHTML(value){
+  return String(value ?? "").replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
+}
+
+loadProducts();
+</script>
+</body>
+</html>
