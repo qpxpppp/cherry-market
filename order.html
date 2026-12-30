@@ -112,17 +112,17 @@ button:disabled{opacity:.4;cursor:not-allowed}
 <h4>🍒 입금 계좌 안내</h4>
 
 <div class="bank-row">
-<strong>카카오뱅크</strong>
+<strong>은행명</strong>
 <span id="bankName"></span>
 </div>
 
 <div class="bank-row">
-<strong>3333227428064</strong>
+<strong>계좌번호</strong>
 <span id="bankNumber" class="bank-number"></span>
 </div>
 
 <div class="bank-row">
-<strong>ㅇㅎㅈ</strong>
+<strong>예금주</strong>
 <span id="bankHolder"></span>
 </div>
 
@@ -164,9 +164,9 @@ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
 
 // 실제 사용할 계좌 정보로 변경해 주세요.
-const BANK_NAME="은행명 입력";
-const BANK_NUMBER="계좌번호 입력";
-const BANK_HOLDER="예금주 입력";
+const BANK_NAME="카카오뱅크";
+const BANK_NUMBER="3333227428064";
+const BANK_HOLDER="ㅇㅎㅈ";
 
 let currentUser=null;
 let products=[];
