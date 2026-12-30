@@ -1,0 +1,309 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>상품 관리 | CHERRY MARKET</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="admin-common.js" defer></script>
+<style>
+  body {
+    background: #fff7fa;
+    color: #49343e;
+    font-family: Arial, "Noto Sans KR", sans-serif;
+  }
+  .container { max-width: 950px; margin: 25px auto; }
+  h1 { color: #a65d7b; }
+  .panel {
+    background: white;
+    padding: 20px;
+    margin: 18px 0;
+    border: 1px solid #f0dce4;
+    border-radius: 14px;
+  }
+  input, select {
+    width: 100%;
+    padding: 12px;
+    margin: 6px 0 14px;
+    border: 1px solid #ead2dc;
+    border-radius: 9px;
+  }
+  label { font-size: 14px; font-weight: bold; }
+  button {
+    padding: 10px 15px;
+    border: 0;
+    border-radius: 8px;
+    background: #d98ba9;
+    color: white;
+    cursor: pointer;
+    margin: 3px;
+  }
+  button.secondary { background: #987d88; }
+  button.danger { background: #d66b78; }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; min-width: 650px; }
+  th, td {
+    padding: 11px 8px;
+    border-bottom: 1px solid #f0e3e9;
+    text-align: center;
+    font-size: 13px;
+  }
+  th { background: #fff0f5; }
+  #message { margin: 12px 0; font-size: 14px; }
+</style>
+</head>
+<body>
+
+<div id="loginBox" class="panel hidden" style="max-width:380px;margin:60px auto;">
+  <h2>관리자 로그인</h2>
+  <input id="adminEmail" type="email" placeholder="관리자 이메일">
+  <input id="adminPassword" type="password" placeholder="비밀번호">
+  <button id="loginBtn">로그인</button>
+  <div id="message"></div>
+</div>
+
+<div id="adminArea" class="container hidden">
+  <h1>상품 관리</h1>
+  <div id="adminNav"></div>
+
+  <section class="panel">
+    <h2 id="formTitle">상품 등록</h2>
+
+    <input type="hidden" id="productId">
+
+    <label for="game">게임</label>
+    <select id="game">
+      <option value="프로젝트 세카이">프로젝트 세카이</option>
+      <option value="뱅드림">뱅드림</option>
+    </select>
+
+    <label for="title">상품명</label>
+    <input id="title" placeholder="상품명을 입력해 주세요">
+
+    <label for="stars">별 개수</label>
+    <input id="stars" type="number" min="0" value="0">
+
+    <label for="price">판매 가격 (포인트)</label>
+    <input id="price" type="number" min="0" placeholder="예: 5000">
+
+    <label for="stock">재고 수량</label>
+    <input id="stock" type="number" min="0" value="0">
+
+    <button id="saveBtn">상품 등록</button>
+    <button id="cancelBtn" class="secondary" type="button">입력 초기화</button>
+    <div id="message"></div>
+  </section>
+
+  <section class="panel">
+    <h2>등록된 상품</h2>
+    <button id="reloadBtn" class="secondary">새로고침</button>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>게임</th>
+            <th>상품명</th>
+            <th>별 개수</th>
+            <th>가격</th>
+            <th>재고</th>
+            <th>관리</th>
+          </tr>
+        </thead>
+        <tbody id="productList">
+          <tr><td colspan="6">불러오는 중...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
+function resetForm() {
+  $("productId").value = "";
+  $("game").value = "프로젝트 세카이";
+  $("title").value = "";
+  $("stars").value = 0;
+  $("price").value = "";
+  $("stock").value = 0;
+  $("formTitle").textContent = "상품 등록";
+  $("saveBtn").textContent = "상품 등록";
+}
+
+async function loadProducts() {
+  $("productList").innerHTML =
+    '<tr><td colspan="6">불러오는 중...</td></tr>';
+
+  const { data, error } = await db
+    .from("products")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    $("productList").innerHTML =
+      '<tr><td colspan="6">상품을 불러오지 못했습니다.</td></tr>';
+    showMessage(error.message);
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    $("productList").innerHTML =
+      '<tr><td colspan="6">등록된 상품이 없습니다.</td></tr>';
+    return;
+  }
+
+  $("productList").innerHTML = data.map(p => `
+    <tr>
+      <td>${escapeHTML(p.game)}</td>
+      <td>${escapeHTML(p.title)}</td>
+      <td>${escapeHTML(p.stars)}</td>
+      <td>${Number(p.price).toLocaleString("ko-KR")} P</td>
+      <td>${escapeHTML(p.stock)}</td>
+      <td>
+        <button type="button" onclick="editProduct('${p.id}')">수정</button>
+        <button type="button" class="danger"
+          onclick="deleteProduct('${p.id}')">삭제</button>
+      </td>
+    </tr>
+  `).join("");
+}
+
+let productsCache = [];
+
+async function refreshProducts() {
+  const { data, error } = await db
+    .from("products")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    showMessage(error.message);
+    return;
+  }
+
+  productsCache = data || [];
+  renderProducts();
+}
+
+function renderProducts() {
+  if (!productsCache.length) {
+    $("productList").innerHTML =
+      '<tr><td colspan="6">등록된 상품이 없습니다.</td></tr>';
+    return;
+  }
+
+  $("productList").innerHTML = productsCache.map(p => `
+    <tr>
+      <td>${escapeHTML(p.game)}</td>
+      <td>${escapeHTML(p.title)}</td>
+      <td>${escapeHTML(p.stars)}</td>
+      <td>${Number(p.price).toLocaleString("ko-KR")} P</td>
+      <td>${escapeHTML(p.stock)}</td>
+      <td>
+        <button type="button" onclick="editProduct('${p.id}')">수정</button>
+        <button type="button" class="danger"
+          onclick="deleteProduct('${p.id}')">삭제</button>
+      </td>
+    </tr>
+  `).join("");
+}
+
+async function saveProduct() {
+  const id = $("productId").value;
+  const game = $("game").value;
+  const title = $("title").value.trim();
+  const stars = Number($("stars").value);
+  const price = Number($("price").value);
+  const stock = Number($("stock").value);
+
+  if (!title) return showMessage("상품명을 입력해 주세요.");
+  if (!Number.isInteger(stars) || stars < 0)
+    return showMessage("별 개수를 확인해 주세요.");
+  if (!Number.isInteger(price) || price < 0)
+    return showMessage("가격을 확인해 주세요.");
+  if (!Number.isInteger(stock) || stock < 0)
+    return showMessage("재고 수량을 확인해 주세요.");
+
+  const payload = { game, title, stars, price, stock };
+
+  $("saveBtn").disabled = true;
+
+  let result;
+
+  if (id) {
+    result = await db.from("products").update(payload).eq("id", id);
+  } else {
+    result = await db.from("products").insert(payload);
+  }
+
+  $("saveBtn").disabled = false;
+
+  if (result.error) {
+    showMessage("저장 실패: " + result.error.message);
+    return;
+  }
+
+  showMessage(id ? "상품이 수정되었습니다." : "상품이 등록되었습니다.", "success");
+  resetForm();
+  await refreshProducts();
+}
+
+function editProduct(id) {
+  const p = productsCache.find(item => item.id === id);
+  if (!p) return;
+
+  $("productId").value = p.id;
+  $("game").value = p.game;
+  $("title").value = p.title;
+  $("stars").value = p.stars ?? 0;
+  $("price").value = p.price ?? 0;
+  $("stock").value = p.stock ?? 0;
+
+  $("formTitle").textContent = "상품 수정";
+  $("saveBtn").textContent = "수정 저장";
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+async function deleteProduct(id) {
+  if (!confirm("정말 이 상품을 삭제할까요?")) return;
+
+  const { error } = await db
+    .from("products")
+    .delete()
+    .eq("id", id);
+
+  if (error) {
+    showMessage("삭제 실패: " + error.message);
+    return;
+  }
+
+  showMessage("상품이 삭제되었습니다.", "success");
+  await refreshProducts();
+}
+
+$("saveBtn").addEventListener("click", saveProduct);
+$("cancelBtn").addEventListener("click", resetForm);
+$("reloadBtn").addEventListener("click", refreshProducts);
+
+document.addEventListener("DOMContentLoaded", async () => {
+  const ok = await checkAdmin();
+  if (ok) await refreshProducts();
+});
+</script>
+
+</body>
+</html>
