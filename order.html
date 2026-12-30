@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -38,53 +37,74 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .notice{background:#fff7fa;padding:12px;border-radius:9px;font-size:13px;color:#777;line-height:1.7}
 .empty{text-align:center;color:#999;padding:20px}
 
+/* 게임 탭 */
+.game-tabs{
+ display:flex;
+ gap:10px;
+ margin:15px 0;
+}
+.game-tab{
+ flex:1;
+ background:#fff0f6;
+ color:#bd587c;
+ border:1px solid #f1d2df;
+ padding:13px 5px;
+ border-radius:10px;
+ font-weight:bold;
+}
+.game-tab.active{
+ background:#bd587c;
+ color:white;
+}
+
+/* 계좌 안내 */
 .bank-box{display:none;background:#fff0f6;border:1px solid #f1d2df;padding:16px;border-radius:12px;margin-top:15px}
 .bank-box h4{margin:0 0 12px;color:#bd587c;font-size:17px}
 
-/* 계좌 정보를 한 줄로 표시 */
 .bank-inline{
-  display:grid;
-  grid-template-columns:auto minmax(0,1fr) auto;
-  align-items:center;
-  gap:8px;
-  padding:12px 0;
-  border-top:1px solid #f1dce5;
-  border-bottom:1px solid #f1dce5;
-  white-space:nowrap;
-  font-size:13px;
+ display:grid;
+ grid-template-columns:auto minmax(0,1fr) auto;
+ align-items:center;
+ gap:8px;
+ padding:12px 0;
+ border-top:1px solid #f1dce5;
+ border-bottom:1px solid #f1dce5;
+ white-space:nowrap;
+ font-size:13px;
 }
 
 .bank-name,.bank-holder{
-  font-weight:bold;
-  color:#46323b;
+ font-weight:bold;
+ color:#46323b;
 }
 
 .bank-number{
-  min-width:0;
-  text-align:center;
-  font-size:clamp(12px,3.5vw,16px);
-  font-weight:bold;
-  color:#bd587c;
-  white-space:nowrap;
-  letter-spacing:-.4px;
+ min-width:0;
+ text-align:center;
+ font-size:clamp(12px,3.5vw,16px);
+ font-weight:bold;
+ color:#bd587c;
+ white-space:nowrap;
+ letter-spacing:-.4px;
 }
 
 .bank-copy{
-  margin-top:12px;
-  width:100%;
+ margin-top:12px;
+ width:100%;
 }
 
 @media(max-width:380px){
-  main{padding:14px}
-  .bank-box{padding:12px}
-  .bank-inline{gap:5px;font-size:12px}
-  .bank-number{font-size:12px;letter-spacing:-.6px}
+ main{padding:14px}
+ .bank-box{padding:12px}
+ .bank-inline{gap:5px;font-size:12px}
+ .bank-number{font-size:12px;letter-spacing:-.6px}
 }
 </style>
 </head>
 
 <body>
 <main>
+
 <h2>🍒 CHERRY MARKET</h2>
 
 <section id="authArea">
@@ -107,6 +127,16 @@ button:disabled{opacity:.4;cursor:not-allowed}
 <button id="logoutBtn" class="secondary">로그아웃</button>
 
 <h3>🍒 상품 구매</h3>
+
+<div class="game-tabs">
+ <button type="button" class="game-tab active" id="sekaiTab">
+  🎤 프로젝트 세카이
+ </button>
+ <button type="button" class="game-tab" id="bandoriTab">
+  🎸 뱅드림
+ </button>
+</div>
+
 <div id="products">상품을 불러오는 중...</div>
 
 <h3>🛒 장바구니</h3>
@@ -141,17 +171,15 @@ inputmode="numeric" placeholder="충전 금액을 입력해 주세요">
 <button id="topupBtn">충전 신청하기</button>
 
 <div id="bankInfo" class="bank-box">
-  <h4>🍒 입금 계좌 안내</h4>
-
-  <div class="bank-inline">
-    <span id="bankName" class="bank-name"></span>
-    <span id="bankNumber" class="bank-number"></span>
-    <span id="bankHolder" class="bank-holder"></span>
-  </div>
-
-  <button type="button" class="bank-copy" id="copyBankBtn">
-    계좌번호 복사하기
-  </button>
+ <h4>🍒 입금 계좌 안내</h4>
+ <div class="bank-inline">
+  <span id="bankName" class="bank-name"></span>
+  <span id="bankNumber" class="bank-number"></span>
+  <span id="bankHolder" class="bank-holder"></span>
+ </div>
+ <button type="button" class="bank-copy" id="copyBankBtn">
+  계좌번호 복사하기
+ </button>
 </div>
 
 <div class="notice" style="margin-top:12px">
@@ -198,6 +226,7 @@ let cart={};
 let selectedQty={};
 let latestOrderNumbers=[];
 let prefillApplied=false;
+let activeGame="sekai";
 
 function message(text){
  $("message").textContent=text;
@@ -231,6 +260,42 @@ async function copyBankNumber(){
  await copyText(BANK_NUMBER);
 }
 
+/* 게임 구분 */
+function getGameType(game){
+ const value=String(game||"").toLowerCase();
+
+ if(
+  value.includes("뱅드림")||
+  value.includes("bang dream")||
+  value.includes("bandori")||
+  value.includes("걸즈 밴드")||
+  value.includes("걸즈밴드")
+ ){
+  return "bandori";
+ }
+
+ if(
+  value.includes("프세카")||
+  value.includes("프로젝트 세카이")||
+  value.includes("project sekai")||
+  value.includes("プロセカ")
+ ){
+  return "sekai";
+ }
+
+ return "other";
+}
+
+function selectGame(game){
+ activeGame=game;
+
+ $("sekaiTab").classList.toggle("active",game==="sekai");
+ $("bandoriTab").classList.toggle("active",game==="bandori");
+
+ renderProducts();
+}
+
+/* 메인 페이지에서 넘어온 상품 */
 function applyIncomingProduct(){
  if(prefillApplied)return;
  prefillApplied=true;
@@ -244,7 +309,16 @@ function applyIncomingProduct(){
  const product=products.find(p=>p.id===id);
  if(!product)return;
 
+ const type=getGameType(product.game);
+
+ if(type==="sekai"||type==="bandori"){
+  activeGame=type;
+  $("sekaiTab").classList.toggle("active",type==="sekai");
+  $("bandoriTab").classList.toggle("active",type==="bandori");
+ }
+
  const allowed=Math.min(10,Number(product.stock)||0);
+
  if(allowed<1){
   message("선택한 상품은 현재 품절입니다.");
   return;
@@ -294,6 +368,7 @@ async function loadProducts(){
  renderCart();
 }
 
+/* 상품 수량 선택 */
 function changeSelected(id,delta){
  const product=products.find(p=>p.id===id);
  if(!product)return;
@@ -341,16 +416,24 @@ function addToCart(id){
  message(product.title+" "+qty+"개를 장바구니에 담았습니다.");
 }
 
+/* 상품 표시 */
 function renderProducts(){
  const area=$("products");
  area.replaceChildren();
 
- if(products.length===0){
-  area.innerHTML='<div class="empty">등록된 상품이 없습니다.</div>';
+ const filteredProducts=products.filter(
+  product=>getGameType(product.game)===activeGame
+ );
+
+ if(filteredProducts.length===0){
+  const empty=document.createElement("div");
+  empty.className="empty";
+  empty.textContent="등록된 상품이 없습니다.";
+  area.appendChild(empty);
   return;
  }
 
- products.forEach(product=>{
+ filteredProducts.forEach(product=>{
   const box=document.createElement("div");
   box.className="product";
 
@@ -416,6 +499,7 @@ function renderProducts(){
  });
 }
 
+/* 장바구니 수량 변경 */
 function changeCart(id,delta){
  const product=products.find(p=>p.id===id);
  if(!product)return;
@@ -469,6 +553,9 @@ function renderCart(){
   const title=document.createElement("strong");
   title.textContent=product.title;
 
+  const game=document.createElement("p");
+  game.textContent=product.game||"";
+
   const price=document.createElement("p");
   price.textContent=won(product.price)+"P / 개";
 
@@ -501,13 +588,14 @@ function renderCart(){
   };
 
   controls.append(minus,count,plus,remove);
-  box.append(title,price,amount,controls);
+  box.append(title,game,price,amount,controls);
   area.appendChild(box);
  });
 
  $("cartTotal").textContent="총 "+won(total)+"P";
 }
 
+/* 구매 내역 */
 async function loadOrders(){
  if(!currentUser)return;
 
@@ -548,6 +636,7 @@ async function loadOrders(){
  });
 }
 
+/* 충전 내역 */
 async function loadTopupHistory(){
  if(!currentUser)return;
 
@@ -585,6 +674,7 @@ async function loadTopupHistory(){
  });
 }
 
+/* 페이지 새로고침 */
 async function refreshPage(){
  const {data,error}=await db.auth.getSession();
 
@@ -611,6 +701,11 @@ async function refreshPage(){
  ]);
 }
 
+/* 게임 탭 버튼 */
+$("sekaiTab").onclick=()=>selectGame("sekai");
+$("bandoriTab").onclick=()=>selectGame("bandori");
+
+/* 로그인 */
 $("loginBtn").onclick=async()=>{
  message("로그인 중...");
 
@@ -628,6 +723,7 @@ $("loginBtn").onclick=async()=>{
  await refreshPage();
 };
 
+/* 회원가입 */
 $("signupBtn").onclick=async()=>{
  const email=$("email").value.trim();
  const password=$("password").value;
@@ -647,6 +743,7 @@ $("signupBtn").onclick=async()=>{
  message("회원가입 요청 완료! 이메일 인증이 필요할 수 있습니다.");
 };
 
+/* 로그아웃 */
 $("logoutBtn").onclick=async()=>{
  const {error}=await db.auth.signOut();
 
@@ -662,6 +759,7 @@ $("logoutBtn").onclick=async()=>{
  message("로그아웃했습니다.");
 };
 
+/* 장바구니 일괄 구매 */
 $("buyBtn").onclick=async()=>{
  const items=Object.entries(cart)
   .filter(([id,qty])=>Number(qty)>0)
@@ -746,6 +844,7 @@ $("buyBtn").onclick=async()=>{
  }
 };
 
+/* 포인트 충전 */
 $("topupBtn").onclick=async()=>{
  const amount=Number($("amount").value);
  const depositor=$("depositor").value.trim();
@@ -805,8 +904,10 @@ $("topupBtn").onclick=async()=>{
  }
 };
 
+/* 계좌번호 복사 */
 $("copyBankBtn").onclick=copyBankNumber;
 
+/* 주문번호 복사 */
 $("copyBtn").onclick=async()=>{
  if(!latestOrderNumbers.length)return;
 
@@ -820,6 +921,7 @@ $("copyBtn").onclick=async()=>{
  }
 };
 
+/* 계정 정보 페이지 */
 function goDelivery(){
  location.href="delivery.html";
 }
@@ -827,12 +929,14 @@ function goDelivery(){
 $("deliveryBtn").onclick=goDelivery;
 $("goDeliveryBtn").onclick=goDelivery;
 
+/* 로그인 상태 감지 */
 db.auth.onAuthStateChange(()=>{
  setTimeout(refreshPage,0);
 });
 
 refreshPage();
 
+/* 충전 페이지로 바로 이동 */
 if(location.hash==="#topup"){
  setTimeout(()=>{
   $("topup").scrollIntoView({behavior:"smooth"});
