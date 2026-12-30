@@ -8,467 +8,356 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;padding:16px;background:#fff7fa;color:#333;font-family:Arial,sans-serif}
-main{max-width:750px;margin:auto}
-h2,h3{color:#df568c}
-section{background:white;padding:18px;margin:15px 0;border-radius:14px}
-input,select,textarea,button{width:100%;padding:12px;margin:6px 0;border:1px solid #ddd;border-radius:8px;font-size:14px}
-textarea{min-height:130px;resize:vertical}
-button{background:#e45b91;color:white;border:0;font-weight:bold}
+body{margin:0;padding:18px;background:#f7f4f8;color:#29232d;font-family:Arial,sans-serif}
+main{max-width:850px;margin:auto}
+h1{font-size:25px}
+h2{font-size:18px;margin-top:0}
+section{background:white;padding:18px;margin:15px 0;border-radius:13px;box-shadow:0 2px 10px #0000000c}
+input,select,textarea{width:100%;padding:12px;margin:6px 0 12px;border:1px solid #ddd;border-radius:8px;font-size:15px}
+textarea{min-height:110px}
+button{padding:10px 14px;border:0;border-radius:8px;background:#754b85;color:white;font-size:14px;margin:3px;cursor:pointer}
 button.gray{background:#777}
-button.red{background:#c94d5d}
-button.green{background:#438d69}
-.item{padding:12px;margin:9px 0;background:#fff4f8;border-radius:9px;overflow-wrap:anywhere}
-.row{display:flex;gap:8px}
-.row>*{flex:1;min-width:0}
-.small{font-size:12px;color:#888}
+button.red{background:#bd4b58}
+.item{padding:12px 0;border-bottom:1px solid #eee;overflow-wrap:anywhere}
+.small{font-size:13px;color:#777}
+.status{font-weight:bold;color:#754b85}
 .hidden{display:none}
-.status{font-weight:bold;color:#df568c}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row>*{flex:1}
 </style>
 </head>
 <body>
 <main>
-<h2>🍒 CHERRY MARKET 관리자</h2>
+<h1>CHERRY MARKET 관리자</h1>
+<p class="small">관리자 전용 페이지</p>
 
-<section id="loginArea">
-<h3>관리자 로그인</h3>
+<section id="loginBox">
+<h2>관리자 로그인</h2>
 <input id="email" type="email" placeholder="관리자 이메일">
 <input id="password" type="password" placeholder="관리자 비밀번호">
-<button id="loginBtn">로그인</button>
-<div id="loginMessage"></div>
+<button onclick="login()">로그인</button>
+<p id="loginMsg"></p>
 </section>
 
 <div id="adminArea" class="hidden">
-
 <section>
-<h3>관리자 정보</h3>
-<div id="adminEmail"></div>
-<button class="gray" id="logoutBtn">로그아웃</button>
+<div class="row">
+<h2>관리자 메뉴</h2>
+<button class="gray" onclick="refreshAll()">새로고침</button>
+<button class="red" onclick="logout()">로그아웃</button>
+</div>
+<p id="adminMsg" class="small"></p>
 </section>
 
 <section>
-<h3>상품 등록 / 수정</h3>
+<h2>상품 등록 / 수정</h2>
 <input id="productId" type="hidden">
 <label>게임</label>
 <select id="game">
 <option value="프로젝트 세카이">프로젝트 세카이</option>
 <option value="뱅드림! 걸즈 밴드 파티!">뱅드림! 걸즈 밴드 파티!</option>
 </select>
-<input id="title" placeholder="상품명">
-<input id="stars" type="number" min="0" placeholder="4성 개수">
-<input id="price" type="number" min="0" placeholder="가격">
-<input id="stock" type="number" min="0" placeholder="재고">
-<button id="saveProduct">상품 등록</button>
-<button class="gray" id="clearProduct">입력 초기화</button>
+<label>상품명</label>
+<input id="title" placeholder="예: 1~10만 돌계">
+<label>4성 개수</label>
+<input id="stars" type="number" min="0" value="0">
+<label>가격 (원)</label>
+<input id="price" type="number" min="0" placeholder="예: 3000">
+<label>재고 수량</label>
+<input id="stock" type="number" min="0" value="0">
+<div class="row">
+<button onclick="saveProduct()">상품 저장</button>
+<button class="gray" onclick="clearProductForm()">입력 초기화</button>
+</div>
 <div id="productList"></div>
 </section>
 
 <section>
-<h3>계정 재고 일괄 등록</h3>
-<p class="small">상품을 선택하고 한 줄에 계정 하나씩 입력해 줘.</p>
-<select id="inventoryProduct"></select>
-<textarea id="bulkAccounts" placeholder="아이디1,비밀번호1&#10;아이디2,비밀번호2&#10;아이디3,비밀번호3"></textarea>
-<p class="small">형식: 아이디,비밀번호 (한 줄에 한 계정)</p>
-<button id="bulkAdd">계정 일괄 등록</button>
-<div id="bulkMessage"></div>
+<h2>계정 재고 일괄 등록</h2>
+<p class="small">상품을 선택한 뒤 한 줄에 계정 하나씩 입력해 줘.<br>형식: 아이디,비밀번호<br>선택 사항: 아이디,비밀번호,전달 메모</p>
+<select id="bulkProduct"></select>
+<textarea id="bulkAccounts" placeholder="testid1,testpw1&#10;testid2,testpw2"></textarea>
+<button onclick="bulkAdd()">계정 일괄 등록</button>
+<p id="bulkMsg" class="small"></p>
 </section>
 
 <section>
-<h3>등록된 계정 재고</h3>
-<button class="gray" id="reloadInventory">목록 새로고침</button>
+<h2>계정 재고 목록</h2>
+<p class="small">비밀번호는 목록에 표시하지 않아.</p>
+<button class="gray" onclick="loadInventory()">재고 새로고침</button>
 <div id="inventoryList"></div>
 </section>
 
 <section>
-<h3>포인트 충전 신청</h3>
-<button class="gray" id="reloadTopups">신청 목록 새로고침</button>
+<h2>포인트 충전 신청</h2>
+<p class="small">신청 내역 확인 후 승인 버튼을 누르고 2차 비밀번호를 입력해 줘.</p>
+<button class="gray" onclick="loadTopups()">신청 내역 새로고침</button>
 <div id="topupList"></div>
 </section>
 
 <section>
-<h3>주문 내역</h3>
-<button class="gray" id="reloadOrders">주문 새로고침</button>
+<h2>주문 내역</h2>
+<button class="gray" onclick="loadOrders()">주문 새로고침</button>
 <div id="orderList"></div>
 </section>
-
 </div>
 </main>
 
 <script>
-const URL = "https://aljwtofejtgpgpapkqpo.supabase.co";
-const KEY = "sb_publishable_8uvmVdY6qICfiXyF9vN7ew_l9BKcdz3";
-const ADMIN_ID = "e614a8f3-9ee8-4673-9935-8321b063b2ba";
-const db = window.supabase.createClient(URL, KEY);
-const $ = id => document.getElementById(id);
+const SUPABASE_URL = "https://aljwtofejtgpgpapkqpo.supabase.co";
+const SUPABASE_KEY = "sb_publishable_8uvmVdY6qICfiXyF9vN7ew_l9BKcdz3";
+const ADMIN_UID = "e614a8f3-9ee8-4673-9935-8321b063b2ba";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
+let currentUser = null;
 let products = [];
 
-function safe(value) {
-  return String(value ?? "");
+function el(id){return document.getElementById(id)}
+function msg(id,text){el(id).textContent=text}
+function safe(value){
+  return String(value ?? "").replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
 }
+function won(value){return Number(value||0).toLocaleString("ko-KR")+"원"}
 
-function make(tag, value, className) {
-  const el = document.createElement(tag);
-  el.textContent = safe(value);
-  if (className) el.className = className;
-  return el;
-}
-
-function show(id, text) {
-  $(id).textContent = text;
-}
-
-async function checkAdmin() {
-  const { data: { session } } = await db.auth.getSession();
-  const user = session?.user;
-
-  if (!user || user.id !== ADMIN_ID) {
-    $("loginArea").classList.remove("hidden");
-    $("adminArea").classList.add("hidden");
-    if (user) show("loginMessage", "관리자 계정이 아닙니다.");
-    return;
-  }
-
-  $("loginArea").classList.add("hidden");
-  $("adminArea").classList.remove("hidden");
-  show("adminEmail", user.email || "관리자");
-  await refreshAll();
-}
-
-$("loginBtn").onclick = async () => {
-  show("loginMessage", "로그인 중...");
-  const { error } = await db.auth.signInWithPassword({
-    email: $("email").value.trim(),
-    password: $("password").value
+async function login(){
+  msg("loginMsg","로그인 중...");
+  const {data,error}=await db.auth.signInWithPassword({
+    email:el("email").value.trim(),
+    password:el("password").value
   });
-  if (error) {
-    show("loginMessage", error.message);
+  if(error){msg("loginMsg",error.message);return}
+  if(data.user.id!==ADMIN_UID){
+    await db.auth.signOut();
+    msg("loginMsg","관리자 계정이 아닙니다.");
     return;
   }
-  await checkAdmin();
-};
+  currentUser=data.user;
+  showAdmin();
+}
 
-$("logoutBtn").onclick = async () => {
+async function logout(){
   await db.auth.signOut();
-  location.reload();
-};
+  currentUser=null;
+  el("adminArea").classList.add("hidden");
+  el("loginBox").classList.remove("hidden");
+}
 
-async function refreshAll() {
+function showAdmin(){
+  el("loginBox").classList.add("hidden");
+  el("adminArea").classList.remove("hidden");
+  refreshAll();
+}
+
+async function checkAdmin(){
+  const {data}=await db.auth.getUser();
+  if(data.user && data.user.id===ADMIN_UID){
+    currentUser=data.user;
+    showAdmin();
+  }
+}
+async function refreshAll(){
   await loadProducts();
   await loadInventory();
   await loadTopups();
   await loadOrders();
+  msg("adminMsg","관리자 기능을 불러왔어.");
 }
 
-async function loadProducts() {
-  const { data, error } = await db
-    .from("products")
-    .select("*")
-    .order("created_at", { ascending: false });
+async function loadProducts(){
+  const {data,error}=await db.from("products")
+    .select("*").order("created_at",{ascending:false});
+  if(error){msg("adminMsg",error.message);return}
+  products=data||[];
 
-  if (error) {
-    show("productList", "상품 조회 오류: " + error.message);
-    return;
-  }
+  el("productList").innerHTML=products.map(p=>`
+    <div class="item">
+      <b>${safe(p.game)} / ${safe(p.title)}</b><br>
+      4성 ${safe(p.stars)}개 · ${won(p.price)} · 재고 ${safe(p.stock)}
+      <span class="status">${Number(p.stock)>0?"판매 중":"품절"}</span><br>
+      <button onclick="editProduct('${p.id}')">수정</button>
+      <button class="red" onclick="deleteProduct('${p.id}')">삭제</button>
+    </div>
+  `).join("")||"등록된 상품이 없어.";
 
-  products = data || [];
-  $("productList").replaceChildren();
-  $("inventoryProduct").replaceChildren();
-
-  products.forEach(p => {
-    const option = document.createElement("option");
-    option.value = p.id;
-    option.textContent = p.title + " (재고 " + p.stock + ")";
-    $("inventoryProduct").appendChild(option);
-
-    const box = document.createElement("div");
-    box.className = "item";
-    const name = make("strong", p.title);
-    const detail = make("p",
-      p.game + " · 4성 " + p.stars + "개 · " +
-      Number(p.price).toLocaleString("ko-KR") + "원"
-    );
-    const stock = make("p",
-      "재고 " + p.stock + "개 · " +
-      (Number(p.stock) > 0 ? "판매 중" : "품절"),
-      "status"
-    );
-    const edit = make("button", "수정");
-    edit.onclick = () => {
-      $("productId").value = p.id;
-      $("game").value = p.game;
-      $("title").value = p.title;
-      $("stars").value = p.stars;
-      $("price").value = p.price;
-      $("stock").value = p.stock;
-      $("saveProduct").textContent = "상품 수정";
-      window.scrollTo({top:0,behavior:"smooth"});
-    };
-    const del = make("button", "삭제", "red");
-    del.onclick = async () => {
-      if (!confirm("이 상품을 삭제할까요?")) return;
-      const { error } = await db.from("products").delete().eq("id",p.id);
-      if (error) alert(error.message);
-      else await loadProducts();
-    };
-    box.append(name, detail, stock, edit, del);
-    $("productList").appendChild(box);
-  });
+  el("bulkProduct").innerHTML=products.map(p=>
+    `<option value="${p.id}">${safe(p.game)} / ${safe(p.title)}</option>`
+  ).join("");
 }
 
-$("saveProduct").onclick = async () => {
-  const id = $("productId").value;
-  const payload = {
-    game: $("game").value,
-    title: $("title").value.trim(),
-    stars: Number($("stars").value),
-    price: Number($("price").value),
-    stock: Number($("stock").value)
+function editProduct(id){
+  const p=products.find(x=>x.id===id);
+  if(!p)return;
+  el("productId").value=p.id;
+  el("game").value=p.game;
+  el("title").value=p.title;
+  el("stars").value=p.stars;
+  el("price").value=p.price;
+  el("stock").value=p.stock;
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function clearProductForm(){
+  el("productId").value="";
+  el("title").value="";
+  el("stars").value=0;
+  el("price").value="";
+  el("stock").value=0;
+}
+
+async function saveProduct(){
+  const id=el("productId").value;
+  const item={
+    game:el("game").value,
+    title:el("title").value.trim(),
+    stars:Number(el("stars").value),
+    price:Number(el("price").value),
+    stock:Number(el("stock").value)
   };
-
-  if (!payload.title || !Number.isFinite(payload.price) ||
-      !Number.isFinite(payload.stock) || payload.price < 0 ||
-      payload.stock < 0 || payload.stars < 0) {
-    alert("상품 정보를 올바르게 입력해 줘.");
+  if(!item.title || item.price<0 || item.stock<0){
+    alert("상품명, 가격, 재고를 확인해 줘.");
     return;
   }
-
-  const result = id
-    ? await db.from("products").update(payload).eq("id",id)
-    : await db.from("products").insert(payload);
-
-  if (result.error) {
-    alert(result.error.message);
-    return;
-  }
-
-  alert("상품 저장 완료!");
-  clearProduct();
+  const result=id
+    ? await db.from("products").update(item).eq("id",id)
+    : await db.from("products").insert(item);
+  if(result.error){alert(result.error.message);return}
+  alert("상품을 저장했어.");
+  clearProductForm();
   await loadProducts();
-};
-
-function clearProduct() {
-  $("productId").value = "";
-  $("title").value = "";
-  $("stars").value = "";
-  $("price").value = "";
-  $("stock").value = "";
-  $("saveProduct").textContent = "상품 등록";
 }
 
-$("clearProduct").onclick = clearProduct;
-
-$("bulkAdd").onclick = async () => {
-  const productId = $("inventoryProduct").value;
-  const raw = $("bulkAccounts").value.trim();
-
-  if (!productId || !raw) {
-    alert("상품과 계정 정보를 입력해 줘.");
-    return;
-  }
-
-  const lines = raw.split(/\r?\n/).filter(x => x.trim());
-  const accounts = [];
-
-  for (let i = 0; i < lines.length; i++) {
-    const parts = lines[i].split(",");
-    if (parts.length < 2 || !parts[0].trim() || !parts[1].trim()) {
-      alert((i+1) + "번째 줄의 형식이 잘못됐어.");
-      return;
-    }
-    accounts.push({
-      login_id: parts[0].trim(),
-      login_password: parts[1].trim(),
-      delivery_note: parts.slice(2).join(",").trim() || null
-    });
-  }
-
-  if (!confirm(accounts.length + "개 계정을 등록할까?")) return;
-
-  $("bulkAdd").disabled = true;
-  show("bulkMessage", "등록 중...");
-
-  const { data, error } = await db.rpc("admin_bulk_add_inventory", {
-    p_product_id: productId,
-    p_accounts: accounts
-  });
-
-  $("bulkAdd").disabled = false;
-
-  if (error) {
-    show("bulkMessage", "등록 실패: " + error.message);
-    return;
-  }
-
-  show("bulkMessage", data + "개 계정 등록 완료! 재고도 자동 증가했어.");
-  $("bulkAccounts").value = "";
+async function deleteProduct(id){
+  if(!confirm("이 상품을 삭제할까? 연결된 계정 재고도 영향을 받을 수 있어."))return;
+  const {error}=await db.from("products").delete().eq("id",id);
+  if(error){alert(error.message);return}
   await loadProducts();
   await loadInventory();
-};
+}
 
-async function loadInventory() {
-  const { data, error } = await db
-    .from("account_inventory")
-    .select("id,product_id,login_id,status,order_id,created_at")
-    .order("created_at", {ascending:false});
+async function bulkAdd(){
+  const productId=el("bulkProduct").value;
+  const raw=el("bulkAccounts").value.trim();
+  if(!productId){alert("상품을 선택해 줘.");return}
+  if(!raw){alert("등록할 계정을 입력해 줘.");return}
 
-  if (error) {
-    show("inventoryList", "재고 조회 오류: " + error.message);
+  const accounts=raw.split(/\r?\n/).filter(x=>x.trim()).map(line=>{
+    const parts=line.split(",");
+    return {
+      login_id:(parts[0]||"").trim(),
+      login_password:(parts[1]||"").trim(),
+      delivery_note:(parts.slice(2).join(",")||"").trim()
+    };
+  });
+
+  if(accounts.some(a=>!a.login_id||!a.login_password)){
+    alert("아이디 또는 비밀번호가 비어 있는 줄이 있어.");
     return;
   }
 
-  $("inventoryList").replaceChildren();
+  if(!confirm(`${accounts.length}개 계정을 등록할까? 재고도 자동으로 증가해.`))return;
 
-  (data || []).forEach(a => {
-    const p = products.find(x => x.id === a.product_id);
-    const box = document.createElement("div");
-    box.className = "item";
-    box.append(
-      make("strong", p ? p.title : "상품 정보 없음"),
-      make("p", "아이디: " + a.login_id),
-      make("p", "상태: " + (a.status === "available" ? "판매 가능" : "판매 완료"))
-    );
-
-    if (a.status === "available") {
-      const del = make("button", "재고 삭제", "red");
-      del.onclick = async () => {
-        if (!confirm("이 계정을 재고에서 삭제할까?")) return;
-        const { error } = await db.from("account_inventory").delete().eq("id",a.id);
-        if (error) alert(error.message);
-        else {
-          // 삭제된 계정 수만큼 상품 재고도 감소
-          const { data: product } = await db.from("products")
-            .select("stock").eq("id",a.product_id).single();
-          if (product && product.stock > 0) {
-            await db.from("products").update({
-              stock: product.stock - 1
-            }).eq("id",a.product_id);
-          }
-          await loadProducts();
-          await loadInventory();
-        }
-      };
-      box.appendChild(del);
-    }
-    $("inventoryList").appendChild(box);
+  msg("bulkMsg","등록 중...");
+  const {data,error}=await db.rpc("admin_bulk_add_inventory",{
+    p_product_id:productId,
+    p_accounts:accounts
   });
-
-  if (!data || data.length === 0) {
-    show("inventoryList", "등록된 계정이 없습니다.");
-  }
+  if(error){msg("bulkMsg","오류: "+error.message);return}
+  msg("bulkMsg",`${data}개 계정 등록 완료!`);
+  el("bulkAccounts").value="";
+  await loadProducts();
+  await loadInventory();
 }
 
-$("reloadInventory").onclick = loadInventory;
-$("reloadTopups").onclick = loadTopups;
-$("reloadOrders").onclick = loadOrders;
+async function loadInventory(){
+  const {data,error}=await db.from("account_inventory")
+    .select("id,product_id,login_id,status,created_at,products(title)")
+    .order("created_at",{ascending:false});
+  if(error){el("inventoryList").textContent=error.message;return}
+  el("inventoryList").innerHTML=(data||[]).map(a=>`
+    <div class="item">
+      <b>${safe(a.products?.title||"상품")}</b><br>
+      아이디: ${safe(a.login_id)}<br>
+      상태: ${safe(a.status==="available"?"판매 가능":"판매 완료")}<br>
+      <button class="red" onclick="deleteInventory('${a.id}','${a.product_id}')">재고 삭제</button>
+    </div>
+  `).join("")||"등록된 계정이 없어.";
+}
 
-async function loadTopups() {
-  const { data, error } = await db
-    .from("topup_requests")
-    .select("*")
-    .order("created_at", {ascending:false});
-
-  if (error) {
-    show("topupList", "충전 신청 조회 오류: " + error.message);
+async function deleteInventory(id,productId){
+  if(!confirm("이 계정 재고를 삭제할까?"))return;
+  const {data,error}=await db.from("account_inventory")
+    .delete().eq("id",id).eq("status","available").select("id");
+  if(error){alert(error.message);return}
+  if(!data || data.length===0){
+    alert("판매 완료된 계정은 여기서 삭제할 수 없어.");
     return;
   }
-
-  $("topupList").replaceChildren();
-
-  (data || []).forEach(r => {
-    const box = document.createElement("div");
-    box.className = "item";
-    box.append(
-      make("strong", Number(r.amount).toLocaleString("ko-KR") + "원"),
-      make("p", "입금자명: " + r.depositor_name),
-      make("p", "회원 ID: " + r.user_id),
-      make("p", "신청 상태: " + r.status),
-      make("p", "신청일: " + new Date(r.created_at).toLocaleString("ko-KR"))
-    );
-
-    if (r.status === "pending") {
-      const approve = make("button", "최종 승인");
-      approve.onclick = async () => {
-        const pin = prompt("관리자 2차 승인 비밀번호를 입력해 줘.");
-        if (pin === null) return;
-        if (!pin) {
-          alert("비밀번호를 입력해 줘.");
-          return;
-        }
-
-        if (!confirm("입금 확인을 마쳤어? 최종 승인할까?")) return;
-
-        const { error } = await db.rpc("approve_topup_with_pin", {
-          p_request_id: r.id,
-          p_pin: pin
-        });
-
-        if (error) {
-          alert("승인 실패: " + error.message);
-          return;
-        }
-
-        alert("충전 승인 완료!");
-        await loadTopups();
-      };
-
-      const reject = make("button", "거절", "red");
-      reject.onclick = async () => {
-        if (!confirm("이 충전 신청을 거절할까?")) return;
-        const { error } = await db.from("topup_requests")
-          .update({status:"rejected",reviewed_at:new Date().toISOString()})
-          .eq("id",r.id).eq("status","pending");
-
-        if (error) alert(error.message);
-        else await loadTopups();
-      };
-
-      box.append(approve, reject);
-    }
-
-    $("topupList").appendChild(box);
-  });
-
-  if (!data || data.length === 0) {
-    show("topupList", "충전 신청이 없습니다.");
-  }
+  const {error:updateError}=await db.from("products")
+    .update({stock:Math.max(0,(products.find(p=>p.id===productId)?.stock||0)-1)})
+    .eq("id",productId);
+  if(updateError)alert("계정은 삭제됐지만 상품 재고 수정에 실패했어: "+updateError.message);
+  await loadProducts();
+  await loadInventory();
 }
 
-async function loadOrders() {
-  const { data, error } = await db
-    .from("orders")
-    .select("*")
-    .order("created_at", {ascending:false})
-    .limit(100);
-
-  if (error) {
-    show("orderList", "주문 조회 오류: " + error.message);
-    return;
-  }
-
-  $("orderList").replaceChildren();
-
-  (data || []).forEach(o => {
-    const box = document.createElement("div");
-    box.className = "item";
-    box.append(
-      make("strong", o.product_title),
-      make("p", "주문번호: " + o.order_number),
-      make("p", "가격: " + Number(o.price).toLocaleString("ko-KR") + "P"),
-      make("p", "상태: " + o.status),
-      make("p", "회원 ID: " + o.user_id)
-    );
-    $("orderList").appendChild(box);
-  });
-
-  if (!data || data.length === 0) {
-    show("orderList", "주문 내역이 없습니다.");
-  }
+async function loadTopups(){
+  const {data,error}=await db.from("topup_requests")
+    .select("*").order("created_at",{ascending:false});
+  if(error){el("topupList").textContent=error.message;return}
+  el("topupList").innerHTML=(data||[]).map(t=>`
+    <div class="item">
+      <b>${won(t.amount)}</b><br>
+      입금자명: ${safe(t.depositor_name)}<br>
+      회원 ID: ${safe(t.user_id)}<br>
+      상태: ${safe(t.status)}<br>
+      신청일: ${safe(new Date(t.created_at).toLocaleString("ko-KR"))}<br>
+      ${t.status==="pending"?`
+        <button onclick="approveTopup('${t.id}')">2차 비밀번호로 승인</button>
+        <button class="red" onclick="rejectTopup('${t.id}')">거절</button>
+      `:""}
+    </div>
+  `).join("")||"충전 신청이 없어.";
 }
 
-db.auth.onAuthStateChange(() => {
-  setTimeout(checkAdmin, 0);
-});
+async function approveTopup(id){
+  const pin=prompt("관리자 2차 승인 비밀번호를 입력해 줘.");
+  if(pin===null)return;
+  if(!pin.trim()){alert("비밀번호를 입력해 줘.");return}
+  const {error}=await db.rpc("approve_topup_with_pin",{
+    p_request_id:id,
+    p_pin:pin
+  });
+  if(error){alert("승인 실패: "+error.message);return}
+  alert("충전 승인이 완료됐어.");
+  await loadTopups();
+}
+
+async function rejectTopup(id){
+  if(!confirm("이 충전 신청을 거절할까?"))return;
+  const {error}=await db.from("topup_requests")
+    .update({status:"rejected",reviewed_at:new Date().toISOString()})
+    .eq("id",id).eq("status","pending");
+  if(error){alert(error.message);return}
+  await loadTopups();
+}
+
+async function loadOrders(){
+  const {data,error}=await db.from("orders")
+    .select("*").order("created_at",{ascending:false});
+  if(error){el("orderList").textContent=error.message;return}
+  el("orderList").innerHTML=(data||[]).map(o=>`
+    <div class="item">
+      <b>${safe(o.product_title)}</b><br>
+      주문번호: ${safe(o.order_number)}<br>
+      결제금액: ${won(o.price)}<br>
+      회원 ID: ${safe(o.user_id)}<br>
+      상태: ${safe(o.status)}<br>
+      주문일: ${safe(new Date(o.created_at).toLocaleString("ko-KR"))}
+    </div>
+  `).join("")||"주문 내역이 없어.";
+}
 
 checkAdmin();
 </script>
