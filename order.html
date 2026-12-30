@@ -109,21 +109,17 @@ button:disabled{opacity:.4;cursor:not-allowed}
 <button id="topupBtn">충전 신청하기</button>
 
 <div id="bankInfo" class="bank-box">
-<h4>🍒 입금 계좌 안내</h4>
+  <h4>🍒 입금 계좌 안내</h4>
 
-<div class="bank-row">
-<strong>은행명</strong>
-<span id="bankName"></span>
-</div>
+  <div class="bank-row bank-inline">
+    <span id="bankName"></span>
+    <span id="bankNumber" class="bank-number"></span>
+    <span id="bankHolder"></span>
+  </div>
 
-<div class="bank-row">
-<strong>계좌번호</strong>
-<span id="bankNumber" class="bank-number"></span>
-</div>
-
-<div class="bank-row">
-<strong>예금주</strong>
-<span id="bankHolder"></span>
+  <button type="button" onclick="copyBankNumber()">
+    계좌번호 복사하기
+  </button>
 </div>
 
 <div class="notice" style="margin-top:12px">
