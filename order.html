@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>구매 / 포인트 충전 | CHERRY MARKET</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;padding:16px;background:#fff7fa;color:#46323b;font-family:Arial,"Noto Sans KR",sans-serif}
@@ -36,14 +37,52 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .total{font-size:21px;font-weight:bold;text-align:right;color:#bd587c;margin:15px 0}
 .notice{background:#fff7fa;padding:12px;border-radius:9px;font-size:13px;color:#777;line-height:1.7}
 .empty{text-align:center;color:#999;padding:20px}
+
 .bank-box{display:none;background:#fff0f6;border:1px solid #f1d2df;padding:16px;border-radius:12px;margin-top:15px}
 .bank-box h4{margin:0 0 12px;color:#bd587c;font-size:17px}
-.bank-row{padding:8px 0;border-bottom:1px solid #f1dce5;font-size:14px;overflow-wrap:anywhere}
-.bank-row:last-of-type{border-bottom:0}
-.bank-row strong{display:inline-block;min-width:75px}
-.bank-number{font-size:18px;font-weight:bold;color:#bd587c}
+
+/* 계좌 정보를 한 줄로 표시 */
+.bank-inline{
+  display:grid;
+  grid-template-columns:auto minmax(0,1fr) auto;
+  align-items:center;
+  gap:8px;
+  padding:12px 0;
+  border-top:1px solid #f1dce5;
+  border-bottom:1px solid #f1dce5;
+  white-space:nowrap;
+  font-size:13px;
+}
+
+.bank-name,.bank-holder{
+  font-weight:bold;
+  color:#46323b;
+}
+
+.bank-number{
+  min-width:0;
+  text-align:center;
+  font-size:clamp(12px,3.5vw,16px);
+  font-weight:bold;
+  color:#bd587c;
+  white-space:nowrap;
+  letter-spacing:-.4px;
+}
+
+.bank-copy{
+  margin-top:12px;
+  width:100%;
+}
+
+@media(max-width:380px){
+  main{padding:14px}
+  .bank-box{padding:12px}
+  .bank-inline{gap:5px;font-size:12px}
+  .bank-number{font-size:12px;letter-spacing:-.6px}
+}
 </style>
 </head>
+
 <body>
 <main>
 <h2>🍒 CHERRY MARKET</h2>
@@ -93,15 +132,8 @@ button:disabled{opacity:.4;cursor:not-allowed}
 </div>
 
 <label for="amount">충전 금액 (원)</label>
-<input
- id="amount"
- type="number"
- min="1000"
- max="2147483647"
- step="1"
- inputmode="numeric"
- placeholder="충전 금액을 입력해 주세요"
->
+<input id="amount" type="number" min="1000" max="2147483647" step="1"
+inputmode="numeric" placeholder="충전 금액을 입력해 주세요">
 
 <label for="depositor">입금자명</label>
 <input id="depositor" type="text" maxlength="50" placeholder="실제 입금자명">
@@ -111,13 +143,13 @@ button:disabled{opacity:.4;cursor:not-allowed}
 <div id="bankInfo" class="bank-box">
   <h4>🍒 입금 계좌 안내</h4>
 
-  <div class="bank-row bank-inline">
-    <span id="bankName"></span>
+  <div class="bank-inline">
+    <span id="bankName" class="bank-name"></span>
     <span id="bankNumber" class="bank-number"></span>
-    <span id="bankHolder"></span>
+    <span id="bankHolder" class="bank-holder"></span>
   </div>
 
-  <button type="button" onclick="copyBankNumber()">
+  <button type="button" class="bank-copy" id="copyBankBtn">
     계좌번호 복사하기
   </button>
 </div>
@@ -125,9 +157,6 @@ button:disabled{opacity:.4;cursor:not-allowed}
 <div class="notice" style="margin-top:12px">
 신청한 금액과 동일한 금액을 입금해 주세요.<br>
 관리자가 입금을 확인한 후 포인트를 지급합니다.
-</div>
-
-<button id="copyBankBtn" class="secondary">계좌번호 복사하기</button>
 </div>
 
 <h3>충전 신청 내역</h3>
@@ -159,7 +188,6 @@ const SUPABASE_KEY="sb_publishable_8uvmVdY6qICfiXyF9vN7ew_l9BKcdz3";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
 
-// 실제 사용할 계좌 정보로 변경해 주세요.
 const BANK_NAME="카카오뱅크";
 const BANK_NUMBER="3333227428064";
 const BANK_HOLDER="ㅇㅎㅈ";
@@ -179,9 +207,13 @@ function won(value){
  return Number(value||0).toLocaleString("ko-KR");
 }
 
+function formatBankNumber(number){
+ return number.replace(/^(\d{4})(\d{4})(\d+)$/,"$1-$2-$3");
+}
+
 function showBankInfo(){
  $("bankName").textContent=BANK_NAME;
- $("bankNumber").textContent=BANK_NUMBER;
+ $("bankNumber").textContent=formatBankNumber(BANK_NUMBER);
  $("bankHolder").textContent=BANK_HOLDER;
  $("bankInfo").style.display="block";
 }
@@ -196,10 +228,6 @@ async function copyText(text){
 }
 
 async function copyBankNumber(){
- if(BANK_NUMBER==="계좌번호 입력"){
-  message("아직 계좌번호가 설정되지 않았습니다.");
-  return;
- }
  await copyText(BANK_NUMBER);
 }
 
