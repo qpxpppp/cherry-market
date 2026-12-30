@@ -27,6 +27,10 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .row>*{flex:1}
 .checkline{display:flex;align-items:center;gap:9px;margin:8px 0}
 .checkline input{width:20px;height:20px;margin:0}
+.filter-buttons{display:flex;gap:6px;margin:12px 0;flex-wrap:wrap}
+.filter-buttons button{flex:1;min-width:90px;background:#eee;color:#555}
+.filter-buttons button.active{background:#754b85;color:white}
+.game-label{display:inline-block;padding:4px 8px;border-radius:6px;background:#f3eaf6;color:#754b85;font-size:11px;margin-bottom:8px}
 </style>
 </head>
 <body>
@@ -104,6 +108,12 @@ button:disabled{opacity:.5;cursor:not-allowed}
 판매 가능한 계정만 선택 및 삭제할 수 있어.
 </p>
 
+<div class="filter-buttons">
+<button class="active" data-filter="전체" onclick="setInventoryFilter('전체')">전체 재고</button>
+<button data-filter="프로젝트 세카이" onclick="setInventoryFilter('프로젝트 세카이')">프로젝트 세카이</button>
+<button data-filter="뱅드림" onclick="setInventoryFilter('뱅드림')">뱅드림</button>
+</div>
+
 <div class="row">
 <button class="gray" onclick="loadInventory()">재고 새로고침</button>
 <button class="gray" onclick="selectAllInventory()">전체 선택</button>
@@ -140,6 +150,8 @@ const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 let currentUser = null;
 let products = [];
+let inventoryData = [];
+let inventoryGameFilter = "전체";
 
 function el(id){
   return document.getElementById(id);
@@ -161,6 +173,31 @@ function safe(value){
 
 function won(value){
   return Number(value||0).toLocaleString("ko-KR")+"원";
+}
+
+function getGameType(game){
+  const value=String(game||"").toLowerCase();
+
+  if(
+    value.includes("뱅드림")||
+    value.includes("bang dream")||
+    value.includes("bandori")||
+    value.includes("걸즈밴드")||
+    value.includes("걸즈 밴드")
+  ){
+    return "뱅드림";
+  }
+
+  if(
+    value.includes("프로젝트 세카이")||
+    value.includes("project sekai")||
+    value.includes("プロセカ")||
+    value.includes("프세카")
+  ){
+    return "프로젝트 세카이";
+  }
+
+  return "기타";
 }
 
 /* 로그인 */
@@ -368,22 +405,34 @@ async function bulkAdd(){
   await loadInventory();
 }
 
-/* 재고 목록 */
+/* 재고 게임별 필터 */
 
-async function loadInventory(){
-  const {data,error}=await db.from("account_inventory")
-    .select("id,product_id,login_id,status,created_at,products(title)")
-    .order("created_at",{ascending:false});
+function setInventoryFilter(game){
+  inventoryGameFilter=game;
 
-  if(error){
-    el("inventoryList").textContent=error.message;
-    return;
-  }
+  document.querySelectorAll("[data-filter]").forEach(button=>{
+    button.classList.toggle(
+      "active",
+      button.dataset.filter===game
+    );
+  });
 
-  const inventory=data||[];
+  renderInventory();
+}
+
+/* 현재 필터에 맞는 재고만 표시 */
+
+function renderInventory(){
+  const inventory=inventoryGameFilter==="전체"
+    ? inventoryData
+    : inventoryData.filter(a=>
+        getGameType(a.products?.game)===inventoryGameFilter
+      );
 
   el("inventoryList").innerHTML=inventory.map(a=>`
     <div class="item">
+      <span class="game-label">${safe(getGameType(a.products?.game))}</span><br>
+
       ${a.status==="available"
         ? `<label class="checkline">
              <input type="checkbox" class="inventoryCheck" value="${a.id}">
@@ -391,8 +440,10 @@ async function loadInventory(){
            </label>`
         : `<b>${safe(a.products?.title||"상품")}</b>`
       }
+
       아이디: ${safe(a.login_id)}<br>
       상태: ${safe(a.status==="available"?"판매 가능":"판매 완료")}<br>
+
       ${a.status==="available"
         ? `<button class="red" onclick="deleteInventory('${a.id}')">재고 삭제</button>`
         : `<span class="small">판매 완료된 계정은 삭제할 수 없어.</span>`
@@ -402,8 +453,29 @@ async function loadInventory(){
 
   const available=inventory.filter(a=>a.status==="available").length;
 
-  msg("inventoryMsg",`전체 ${inventory.length}개 / 판매 가능 ${available}개`);
+  msg(
+    "inventoryMsg",
+    `${inventoryGameFilter} · 전체 ${inventory.length}개 / 판매 가능 ${available}개`
+  );
 }
+
+/* 재고 목록 불러오기 */
+
+async function loadInventory(){
+  const {data,error}=await db.from("account_inventory")
+    .select("id,product_id,login_id,status,created_at,products(title,game)")
+    .order("created_at",{ascending:false});
+
+  if(error){
+    el("inventoryList").textContent=error.message;
+    return;
+  }
+
+  inventoryData=data||[];
+  renderInventory();
+}
+
+/* 현재 표시 중인 재고만 선택 */
 
 function selectAllInventory(){
   document.querySelectorAll(".inventoryCheck").forEach(c=>{
@@ -460,7 +532,7 @@ async function bulkDeleteInventory(){
     return;
   }
 
-  if(!confirm(`선택한 ${ids.length}개 재고를 삭제할까?`))return;
+  if(!confirm(`${inventoryGameFilter}에서 선택한 ${ids.length}개 재고를 삭제할까?`))return;
 
   msg("inventoryMsg","삭제 중...");
 
