@@ -15,7 +15,7 @@ main{max-width:850px;margin:25px auto;padding:15px}
 h2{font-size:19px}
 label{display:block;font-size:13px;margin:13px 0 6px}
 input,select{width:100%;padding:12px;border:1px solid #e7d5dd;border-radius:8px;background:white}
-button{border:0;border-radius:8px;padding:11px 15px;background:#e987ad;color:white;font-weight:bold}
+button{border:0;border-radius:8px;padding:11px 15px;background:#e987ad;color:white;font-weight:bold;cursor:pointer}
 button.delete{background:#f4e3e8;color:#a33}
 button.gray{background:#ddd;color:#444}
 button.approve{background:#69ad87}
@@ -23,19 +23,24 @@ button.reject{background:#d77b7b}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .product,.topup{padding:14px 0;border-bottom:1px solid #eee;display:flex;justify-content:space-between;gap:10px;align-items:center}
 .product small,.topup small{color:#888}
-.status{font-size:11px;color:#d34c83}
+.status{font-size:12px;color:#d34c83}
 .actions{display:flex;gap:6px;flex-wrap:wrap}
 .hidden{display:none}
-@media(max-width:500px){.grid{grid-template-columns:1fr}.topup{align-items:flex-start;flex-direction:column}}
+@media(max-width:500px){
+.grid{grid-template-columns:1fr}
+.topup{align-items:flex-start;flex-direction:column}
+}
 </style>
 </head>
 <body>
+
 <header>
 <h1>🍒 CHERRY MARKET</h1>
-<p>관리자 페이지 · 상품 및 충전 관리</p>
+<p>관리자 페이지 · 상품 / 충전 / 주문 관리</p>
 </header>
 
 <main>
+
 <section class="panel" id="loginPanel">
 <h2>관리자 로그인</h2>
 <label>이메일</label>
@@ -48,6 +53,7 @@ button.reject{background:#d77b7b}
 </section>
 
 <div id="adminArea" class="hidden">
+
 <section class="panel">
 <h2>상품 등록 및 수정</h2>
 <label>게임</label>
@@ -55,8 +61,10 @@ button.reject{background:#d77b7b}
 <option>프로젝트 세카이</option>
 <option>뱅드림! 걸즈 밴드 파티!</option>
 </select>
+
 <label>상품 제목</label>
 <input id="title" placeholder="예: 1~10만 돌계">
+
 <div class="grid">
 <div>
 <label>4성 개수</label>
@@ -67,6 +75,7 @@ button.reject{background:#d77b7b}
 <input id="price" type="number" min="0" placeholder="3000">
 </div>
 </div>
+
 <label>재고</label>
 <input id="stock" type="number" min="0" placeholder="2">
 <br><br>
@@ -77,7 +86,9 @@ button.reject{background:#d77b7b}
 
 <section class="panel">
 <h2>상품 일괄 등록</h2>
-<p style="font-size:13px;color:#888">CSV 열 순서: 게임, 상품 제목, 4성 개수, 가격, 재고</p>
+<p style="font-size:13px;color:#888">
+CSV 열 순서: 게임, 상품 제목, 4성 개수, 가격, 재고
+</p>
 <input type="file" id="csvFile" accept=".csv">
 <br><br>
 <button id="importBtn">파일 불러오기</button>
@@ -90,9 +101,20 @@ button.reject{background:#d77b7b}
 
 <section class="panel">
 <h2>🍒 포인트 충전 신청 관리</h2>
-<p style="font-size:13px;color:#888">입금을 확인한 신청만 승인해 줘.</p>
+<p style="font-size:13px;color:#888">
+입금 내역을 확인한 신청만 승인해 줘.
+</p>
 <button id="refreshTopups" class="gray">신청 목록 새로고침</button>
 <div id="topups">불러오는 중...</div>
+</section>
+
+<section class="panel">
+<h2>📦 주문 관리</h2>
+<p style="font-size:13px;color:#888">
+회원 포인트 결제 주문 내역
+</p>
+<button id="refreshOrders" class="gray">주문 목록 새로고침</button>
+<div id="orders">불러오는 중...</div>
 </section>
 
 <button id="logoutBtn" class="gray">로그아웃</button>
@@ -106,6 +128,7 @@ import { createClient } from
 const SUPABASE_URL='https://aljwtofejtgpgpapkqpo.supabase.co';
 const SUPABASE_KEY='sb_publishable_8uvmVdY6qICfiXyF9vN7ew_l9BKcdz3';
 const ADMIN_UID='e614a8f3-9ee8-4673-9935-8321b063b2ba';
+
 const db=createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
 let editingId=null;
@@ -114,9 +137,11 @@ function showAdmin(user){
  const allowed=user&&user.id===ADMIN_UID;
  $('loginPanel').classList.toggle('hidden',!!allowed);
  $('adminArea').classList.toggle('hidden',!allowed);
+
  if(allowed){
   loadProducts();
   loadTopups();
+  loadOrders();
  }
 }
 
@@ -127,19 +152,23 @@ async function checkSession(){
 
 $('loginBtn').onclick=async()=>{
  $('loginMessage').textContent='로그인 확인 중...';
+
  const {data,error}=await db.auth.signInWithPassword({
   email:$('email').value.trim(),
   password:$('password').value
  });
+
  if(error){
   $('loginMessage').textContent='로그인 실패: '+error.message;
   return;
  }
+
  if(data.user.id!==ADMIN_UID){
   await db.auth.signOut();
   $('loginMessage').textContent='관리자 계정이 아닙니다.';
   return;
  }
+
  $('loginMessage').textContent='';
  showAdmin(data.user);
 };
@@ -153,79 +182,109 @@ db.auth.onAuthStateChange((_event,session)=>{
  showAdmin(session?.user||null);
 });
 
+// 상품 목록
 async function loadProducts(){
  $('products').textContent='불러오는 중...';
+
  const {data,error}=await db.from('products')
   .select('*').order('created_at',{ascending:false});
+
  if(error){
   $('products').textContent='상품 불러오기 실패: '+error.message;
   return;
  }
+
  render(data||[]);
 }
 
 function render(items){
  const area=$('products');
  area.innerHTML='';
+
  if(!items.length){
   area.textContent='등록된 상품이 없습니다.';
   return;
  }
+
  items.forEach(p=>{
   const item=document.createElement('div');
   item.className='product';
+
   const info=document.createElement('div');
   const name=document.createElement('strong');
   name.textContent=p.title;
+
   const detail=document.createElement('small');
-  detail.textContent=p.game+' · 4성 '+p.stars+'개 · '+Number(p.price).toLocaleString()+'원';
+  detail.textContent=p.game+' · 4성 '+p.stars+'개 · '+
+   Number(p.price).toLocaleString()+'원';
+
   const meta=document.createElement('div');
   const stock=document.createElement('small');
   stock.textContent='재고 '+p.stock+' · ';
+
   const status=document.createElement('span');
   status.className='status';
   status.textContent=p.stock>0?'판매 중':'품절';
+
   meta.append(stock,status);
-  info.append(name,document.createElement('br'),detail,document.createElement('br'),meta);
+  info.append(name,document.createElement('br'),detail,
+   document.createElement('br'),meta);
+
   const actions=document.createElement('div');
   actions.className='actions';
+
   const edit=document.createElement('button');
   edit.textContent='수정';
   edit.onclick=()=>editProduct(p);
+
   const del=document.createElement('button');
   del.textContent='삭제';
   del.className='delete';
   del.onclick=()=>deleteProduct(p.id);
+
   actions.append(edit,del);
   item.append(info,actions);
   area.append(item);
  });
 }
 
+// 상품 저장
 async function saveProduct(){
  const title=$('title').value.trim();
  const stars=Number($('stars').value);
  const price=Number($('price').value);
  const stock=Number($('stock').value);
- if(!title||$('stars').value===''||$('price').value===''||$('stock').value===''){
+
+ if(!title||$('stars').value===''||
+  $('price').value===''||$('stock').value===''){
   $('formMessage').textContent='모든 항목을 입력해 줘.';
   return;
  }
- if(![stars,price,stock].every(n=>Number.isSafeInteger(n)&&n>=0)){
+
+ if(![stars,price,stock].every(n=>
+  Number.isSafeInteger(n)&&n>=0)){
   $('formMessage').textContent='숫자를 올바르게 입력해 줘.';
   return;
  }
- const product={game:$('game').value,title,stars,price,stock};
+
+ const product={
+  game:$('game').value,title,stars,price,stock
+ };
+
  let result;
+
  if(editingId){
-  result=await db.from('products').update(product).eq('id',editingId);
+  result=await db.from('products')
+   .update(product).eq('id',editingId);
  }else{
   result=await db.from('products').insert(product);
  }
+
  if(result.error){
   $('formMessage').textContent='저장 실패: '+result.error.message;
   return;
  }
+
  $('formMessage').textContent='저장 완료!';
  resetForm();
  loadProducts();
@@ -240,6 +299,7 @@ function editProduct(p){
  $('stock').value=p.stock;
  $('saveBtn').textContent='수정 저장';
  $('cancelBtn').classList.remove('hidden');
+ $('formMessage').textContent='';
  window.scrollTo({top:0,behavior:'smooth'});
 }
 
@@ -253,106 +313,239 @@ function resetForm(){
 $('saveBtn').onclick=saveProduct;
 $('cancelBtn').onclick=resetForm;
 
+// 상품 삭제
 async function deleteProduct(id){
  if(!confirm('정말 삭제할까?'))return;
+
  const {error}=await db.from('products').delete().eq('id',id);
- if(error){alert('삭제 실패: '+error.message);return;}
+
+ if(error){
+  alert('삭제 실패: '+error.message);
+  return;
+ }
+
  loadProducts();
 }
 
+// CSV 일괄 등록
 $('importBtn').onclick=async()=>{
  const file=$('csvFile').files[0];
- if(!file){alert('CSV 파일을 선택해 줘.');return;}
+
+ if(!file){
+  alert('CSV 파일을 선택해 줘.');
+  return;
+ }
+
  const text=await file.text();
  const lines=text.split(/\r?\n/).filter(x=>x.trim());
  const rows=[];
+
  lines.forEach((line,index)=>{
   if(index===0&&line.includes('상품'))return;
   const cols=line.split(',');
   if(cols.length<5)return;
+
   const [game,title,stars,price,stock]=cols;
   if(!title?.trim())return;
-  rows.push({game:game.trim(),title:title.trim(),stars:Number(stars),price:Number(price),stock:Number(stock)});
+
+  rows.push({
+   game:game.trim(),
+   title:title.trim(),
+   stars:Number(stars),
+   price:Number(price),
+   stock:Number(stock)
+  });
  });
- if(!rows.length){alert('등록할 상품이 없어.');return;}
- if(rows.some(p=>!Number.isSafeInteger(p.stars)||p.stars<0||!Number.isSafeInteger(p.price)||p.price<0||!Number.isSafeInteger(p.stock)||p.stock<0)){
-  alert('CSV의 숫자 항목을 확인해 줘.');return;
+
+ if(!rows.length){
+  alert('등록할 상품이 없어.');
+  return;
  }
+
+ if(rows.some(p=>
+  !Number.isSafeInteger(p.stars)||p.stars<0||
+  !Number.isSafeInteger(p.price)||p.price<0||
+  !Number.isSafeInteger(p.stock)||p.stock<0)){
+  alert('CSV 숫자 항목을 확인해 줘.');
+  return;
+ }
+
  const {error}=await db.from('products').insert(rows);
- if(error){alert('등록 실패: '+error.message);return;}
+
+ if(error){
+  alert('등록 실패: '+error.message);
+  return;
+ }
+
  alert(rows.length+'개 상품 등록 완료!');
  $('csvFile').value='';
  loadProducts();
 };
 
+// 충전 신청 목록
 async function loadTopups(){
  $('topups').textContent='불러오는 중...';
+
  const {data,error}=await db.from('topup_requests')
   .select('id,user_id,amount,depositor_name,status,created_at')
   .order('created_at',{ascending:false});
+
  if(error){
   $('topups').textContent='충전 신청 불러오기 실패: '+error.message;
   return;
  }
- if(!data.length){
-  $('topups').textContent='충전 신청이 없습니다.';
-  return;
- }
+
  const area=$('topups');
  area.innerHTML='';
- for(const request of data){
+
+ if(!data.length){
+  area.textContent='충전 신청이 없습니다.';
+  return;
+ }
+
+ data.forEach(request=>{
   const item=document.createElement('div');
   item.className='topup';
+
   const info=document.createElement('div');
   const name=document.createElement('strong');
-  name.textContent=Number(request.amount).toLocaleString()+'원 · '+request.depositor_name;
+  name.textContent=Number(request.amount).toLocaleString()+
+   '원 · '+request.depositor_name;
+
   const detail=document.createElement('small');
-  detail.textContent='회원 ID: '+request.user_id+' · '+new Date(request.created_at).toLocaleString('ko-KR');
+  detail.textContent='회원 ID: '+request.user_id+
+   ' · '+new Date(request.created_at).toLocaleString('ko-KR');
+
   const status=document.createElement('div');
   status.className='status';
-  status.textContent={pending:'승인 대기',approved:'충전 완료',rejected:'반려'}[request.status]||request.status;
-  info.append(name,document.createElement('br'),detail,document.createElement('br'),status);
+  status.textContent={
+   pending:'승인 대기',
+   approved:'충전 완료',
+   rejected:'반려'
+  }[request.status]||request.status;
+
+  info.append(name,document.createElement('br'),detail,
+   document.createElement('br'),status);
   item.append(info);
+
   if(request.status==='pending'){
    const actions=document.createElement('div');
    actions.className='actions';
+
    const approve=document.createElement('button');
    approve.className='approve';
    approve.textContent='승인';
    approve.onclick=()=>approveTopup(request.id);
+
    const reject=document.createElement('button');
    reject.className='reject';
    reject.textContent='반려';
    reject.onclick=()=>rejectTopup(request.id);
+
    actions.append(approve,reject);
    item.append(actions);
   }
+
   area.append(item);
- }
+ });
 }
 
+// 충전 승인
 async function approveTopup(id){
- if(!confirm('입금 내역을 확인했어? 승인하면 포인트가 지급돼.'))return;
- const {error}=await db.rpc('approve_topup',{p_request_id:id});
+ if(!confirm('실제 입금을 확인했어? 승인하면 포인트가 지급돼.'))return;
+
+ const {error}=await db.rpc('approve_topup',{
+  p_request_id:id
+ });
+
  if(error){
   alert('승인 실패: '+error.message);
   return;
  }
+
  alert('승인 완료! 포인트가 지급됐어.');
- loadTopups();
+ await loadTopups();
 }
 
+// 충전 반려
 async function rejectTopup(id){
  if(!confirm('이 충전 신청을 반려할까?'))return;
+
  const {error}=await db.from('topup_requests')
-  .update({status:'rejected',reviewed_at:new Date().toISOString()})
-  .eq('id',id).eq('status','pending');
- if(error){alert('반려 실패: '+error.message);return;}
+  .update({
+   status:'rejected',
+   reviewed_at:new Date().toISOString()
+  })
+  .eq('id',id)
+  .eq('status','pending');
+
+ if(error){
+  alert('반려 실패: '+error.message);
+  return;
+ }
+
  alert('반려 처리 완료!');
  loadTopups();
 }
 
+// 주문 목록
+async function loadOrders(){
+ $('orders').textContent='주문 내역 불러오는 중...';
+
+ const {data,error}=await db.from('orders')
+  .select('*')
+  .order('created_at',{ascending:false});
+
+ if(error){
+  $('orders').textContent='주문 조회 실패: '+error.message;
+  return;
+ }
+
+ const area=$('orders');
+ area.innerHTML='';
+
+ if(!data.length){
+  area.textContent='아직 주문 내역이 없습니다.';
+  return;
+ }
+
+ data.forEach(order=>{
+  const item=document.createElement('div');
+  item.className='topup';
+
+  const info=document.createElement('div');
+  const title=document.createElement('strong');
+  title.textContent=order.product_title;
+
+  const detail=document.createElement('small');
+  detail.textContent=
+   '주문번호: '+order.order_number+
+   ' · 회원 ID: '+order.user_id+
+   ' · '+Number(order.price).toLocaleString('ko-KR')+'원';
+
+  const status=document.createElement('div');
+  status.className='status';
+  status.textContent={
+   paid:'결제 완료',
+   delivered:'전달 완료',
+   cancelled:'취소'
+  }[order.status]||order.status;
+
+  const date=document.createElement('small');
+  date.textContent=new Date(order.created_at).toLocaleString('ko-KR');
+
+  info.append(title,document.createElement('br'),
+   detail,document.createElement('br'),
+   status,document.createElement('br'),date);
+
+  item.append(info);
+  area.append(item);
+ });
+}
+
 $('refreshTopups').onclick=loadTopups;
+$('refreshOrders').onclick=loadOrders;
+
 checkSession();
 </script>
 </body>
