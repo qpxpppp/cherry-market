@@ -1,0 +1,165 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CHERRY MARKET 관리자</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff7fa;color:#393139;font-family:Arial,sans-serif}
+header{background:#f5a9c5;padding:22px;color:white}
+header h1{margin:0;font-size:23px}
+header p{margin:7px 0 0;font-size:13px}
+main{max-width:850px;margin:25px auto;padding:15px}
+h2{font-size:19px}
+.panel{background:white;border:1px solid #f2dce5;border-radius:14px;padding:18px;margin-bottom:20px}
+label{display:block;font-size:13px;margin:13px 0 6px}
+input,select{width:100%;padding:12px;border:1px solid #e7d5dd;border-radius:8px;background:white}
+button{border:0;border-radius:8px;padding:11px 15px;background:#e987ad;color:white;font-weight:bold;cursor:pointer}
+button.secondary{background:#eee;color:#555}
+button.delete{background:#f4e3e8;color:#a33}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.product{padding:14px 0;border-bottom:1px solid #eee;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.product small{color:#888}
+.status{font-size:11px;color:#d34c83}
+@media(max-width:500px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<h1>🍒 CHERRY MARKET</h1>
+<p>관리자 페이지 · 상품 관리</p>
+</header>
+<main>
+<section class="panel">
+<h2>상품 등록</h2>
+<label>게임</label>
+<select id="game">
+<option>프로젝트 세카이</option>
+<option>뱅드림</option>
+</select>
+<label>상품 제목</label>
+<input id="title" placeholder="예: 1~10만 돌계">
+<div class="grid">
+<div>
+<label>4성 개수</label>
+<input id="stars" type="number" min="0" placeholder="15">
+</div>
+<div>
+<label>가격 (원)</label>
+<input id="price" type="number" min="0" placeholder="3000">
+</div>
+</div>
+<label>재고</label>
+<input id="stock" type="number" min="0" placeholder="2">
+<br><br>
+<button onclick="addProduct()">상품 등록</button>
+</section>
+
+<section class="panel">
+<h2>상품 일괄 등록</h2>
+<p style="font-size:13px;color:#888">
+CSV 파일을 선택해 여러 상품을 한 번에 불러올 수 있어.
+</p>
+<input type="file" id="csvFile" accept=".csv">
+<br><br>
+<button onclick="importCSV()">파일 불러오기</button>
+<p style="font-size:12px;color:#999">
+열 순서: 게임, 상품 제목, 4성 개수, 가격, 재고
+</p>
+</section>
+
+<section class="panel">
+<h2>등록된 상품</h2>
+<div id="products">등록된 상품이 없습니다.</div>
+</section>
+</main>
+
+<script>
+let products = [];
+
+function addProduct(){
+ const game=document.getElementById('game').value;
+ const title=document.getElementById('title').value.trim();
+ const stars=Number(document.getElementById('stars').value);
+ const price=Number(document.getElementById('price').value);
+ const stock=Number(document.getElementById('stock').value);
+
+ if(!title || !document.getElementById('stars').value ||
+ !document.getElementById('price').value ||
+ document.getElementById('stock').value===''){
+ alert('모든 항목을 입력해 줘.');
+ return;
+ }
+ if(stars<0 || price<0 || stock<0){
+ alert('0보다 작은 숫자는 입력할 수 없어.');
+ return;
+ }
+
+ products.push({game,title,stars,price,stock});
+ render();
+ document.getElementById('title').value='';
+ document.getElementById('stars').value='';
+ document.getElementById('price').value='';
+ document.getElementById('stock').value='';
+}
+
+function render(){
+ const area=document.getElementById('products');
+ if(!products.length){
+ area.textContent='등록된 상품이 없습니다.';
+ return;
+ }
+ area.innerHTML='';
+ products.forEach((p,i)=>{
+ const item=document.createElement('div');
+ item.className='product';
+ const info=document.createElement('div');
+ const name=document.createElement('strong');
+ name.textContent=p.title;
+ const detail=document.createElement('small');
+ detail.textContent=p.game+' · 4성 '+p.stars+'개 · '+p.price.toLocaleString()+'원';
+ const stock=document.createElement('div');
+ stock.innerHTML='<small>재고 '+p.stock+' · </small>';
+ const status=document.createElement('span');
+ status.className='status';
+ status.textContent=p.stock>0?'판매 중':'품절';
+ info.append(name,document.createElement('br'),detail,document.createElement('br'),stock,status);
+ const del=document.createElement('button');
+ del.className='delete';
+ del.textContent='삭제';
+ del.onclick=()=>{products.splice(i,1);render()};
+ item.append(info,del);
+ area.append(item);
+ });
+}
+
+function importCSV(){
+ const file=document.getElementById('csvFile').files[0];
+ if(!file){alert('CSV 파일을 선택해 줘.');return;}
+ const reader=new FileReader();
+ reader.onload=()=>{
+ const lines=reader.result.split(/\r?\n/).filter(x=>x.trim());
+ lines.forEach((line,index)=>{
+ if(index===0 && line.includes('상품'))return;
+ const cols=line.split(',');
+ if(cols.length<5)return;
+ const [game,title,stars,price,stock]=cols;
+ if(!title.trim())return;
+ products.push({
+ game:game.trim(),
+ title:title.trim(),
+ stars:Number(stars),
+ price:Number(price),
+ stock:Number(stock)
+ });
+ });
+ render();
+ alert('파일을 불러왔어. 현재 화면에서 확인해 줘.');
+ };
+ reader.readAsText(file,'UTF-8');
+}
+</script>
+</body>
+</html>
