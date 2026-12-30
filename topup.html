@@ -1,0 +1,156 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CHERRY MARKET - 포인트 충전</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff7fa;color:#493b42;font-family:Arial,sans-serif;padding:20px}
+main{max-width:480px;margin:35px auto;background:white;padding:25px;border-radius:18px;box-shadow:0 4px 20px #ead6df}
+h1{text-align:center;color:#e77b9d}
+h2{font-size:18px;margin-top:25px}
+input,button{width:100%;padding:13px;margin:7px 0;border:1px solid #ead6df;border-radius:9px;font-size:15px}
+button{background:#e77b9d;color:white;border:0;font-weight:bold}
+button.sub{background:#f4e6ec;color:#694b59}
+.small{font-size:13px;color:#927d87;line-height:1.6}
+.balance{background:#fff0f5;padding:18px;border-radius:12px;text-align:center;font-size:18px}
+.item{padding:12px 0;border-bottom:1px solid #f1e5ea;font-size:14px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1>🍒 CHERRY MARKET</h1>
+<p style="text-align:center">회원 포인트 충전</p>
+
+<section id="auth">
+<h2>로그인</h2>
+<input id="email" type="email" placeholder="이메일">
+<input id="password" type="password" placeholder="비밀번호">
+<button onclick="login()">로그인</button>
+<button class="sub" onclick="signup()">회원가입</button>
+<p class="small">포인트 충전은 회원만 이용할 수 있어요.</p>
+</section>
+
+<section id="member" class="hidden">
+<div class="balance">
+내 포인트<br>
+<strong id="points">0</strong>P
+</div>
+
+<h2>포인트 충전 신청</h2>
+<p class="small">최소 1,000원부터 1,000원 단위로 신청할 수 있어요.</p>
+<input id="amount" type="number" min="1000" step="1000" placeholder="충전 금액">
+<input id="depositor" type="text" placeholder="입금자명">
+<div class="small">
+<strong>입금 안내</strong><br>
+은행명: 추후 입력 예정<br>
+계좌번호: 추후 입력 예정<br>
+예금주: 추후 입력 예정
+</div>
+<button onclick="requestTopup()">충전 신청하기</button>
+
+<h2>충전 신청 내역</h2>
+<div id="history" class="small">내역을 불러오는 중...</div>
+<button class="sub" onclick="logout()">로그아웃</button>
+</section>
+</main>
+
+<script>
+const SUPABASE_URL = "https://aljwtofejtgpgpapkqpo.supabase.co";
+const SUPABASE_KEY = "sb_publishable_8uvmVdY6qICfiXyF9vN7ew_l9BKcdz3";
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+async function login(){
+  const {data,error}=await db.auth.signInWithPassword({
+    email:email.value.trim(),password:password.value
+  });
+  if(error){alert(error.message);return;}
+  await showMember();
+}
+
+async function signup(){
+  const {data,error}=await db.auth.signUp({
+    email:email.value.trim(),password:password.value
+  });
+  if(error){alert(error.message);return;}
+  alert("회원가입 신청이 완료됐어요. 이메일 인증이 필요할 수 있어요.");
+  if(data.session) await showMember();
+}
+
+async function logout(){
+  await db.auth.signOut();
+  location.reload();
+}
+
+async function showMember(){
+  const {data:{user}}=await db.auth.getUser();
+  if(!user)return;
+  document.getElementById("auth").classList.add("hidden");
+  document.getElementById("member").classList.remove("hidden");
+  await loadProfile();
+  await loadHistory();
+}
+
+async function loadProfile(){
+  const {data,error}=await db.from("profiles")
+    .select("points").eq("id",(await db.auth.getUser()).data.user.id).single();
+  if(error){alert("포인트 정보를 불러오지 못했어요.");return;}
+  document.getElementById("points").textContent=
+    Number(data.points).toLocaleString("ko-KR");
+}
+
+async function requestTopup(){
+  const amount=Number(document.getElementById("amount").value);
+  const depositor=document.getElementById("depositor").value.trim();
+  const {data:{user}}=await db.auth.getUser();
+
+  if(!Number.isInteger(amount)||amount<1000||amount%1000!==0){
+    alert("1,000원 단위로 입력해 주세요.");return;
+  }
+  if(!depositor){alert("입금자명을 입력해 주세요.");return;}
+
+  const {error}=await db.from("topup_requests").insert({
+    user_id:user.id,
+    amount:amount,
+    depositor_name:depositor
+  });
+
+  if(error){alert("신청 실패: "+error.message);return;}
+  alert("충전 신청이 접수됐어요. 입금 확인 후 포인트가 지급됩니다.");
+  document.getElementById("amount").value="";
+  document.getElementById("depositor").value="";
+  await loadHistory();
+}
+
+async function loadHistory(){
+  const {data,error}=await db.from("topup_requests")
+    .select("amount,status,created_at")
+    .order("created_at",{ascending:false});
+  const box=document.getElementById("history");
+  if(error){box.textContent="내역을 불러오지 못했어요.";return;}
+  if(!data.length){box.textContent="충전 신청 내역이 없어요.";return;}
+
+  const labels={pending:"승인 대기",approved:"충전 완료",rejected:"반려"};
+  box.innerHTML=data.map(item=>`
+    <div class="item">
+      ${Number(item.amount).toLocaleString("ko-KR")}원
+      · ${labels[item.status]||item.status}
+      <br>${new Date(item.created_at).toLocaleString("ko-KR")}
+    </div>
+  `).join("");
+}
+
+db.auth.onAuthStateChange((event,session)=>{
+  if(session) showMember();
+});
+(async()=>{
+  const {data:{session}}=await db.auth.getSession();
+  if(session) await showMember();
+})();
+</script>
+</body>
+</html>
