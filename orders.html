@@ -8,21 +8,25 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="admin-common.js" defer></script>
 <style>
+*{box-sizing:border-box}
 body{background:#fff7fa;color:#49343e;font-family:Arial,"Noto Sans KR",sans-serif}
-.container{max-width:1100px;margin:25px auto}
+.container{max-width:1100px;margin:25px auto;padding:0 12px}
 .panel{background:white;padding:20px;margin:18px 0;border:1px solid #f0dce4;border-radius:14px}
 h1{color:#a65d7b}
 input{padding:12px;border:1px solid #ead2dc;border-radius:9px;width:100%;max-width:500px}
 button{padding:11px 15px;border:0;border-radius:8px;background:#d98ba9;color:white;cursor:pointer;margin:3px}
+button:disabled{opacity:.5;cursor:not-allowed}
 .secondary{background:#987d88}
+.deliver{background:#56a77a}
 .table-wrap{overflow-x:auto;margin-top:15px}
-table{width:100%;border-collapse:collapse;min-width:950px}
+table{width:100%;border-collapse:collapse;min-width:1050px}
 th,td{padding:12px 9px;border-bottom:1px solid #f0e3e9;text-align:center;font-size:13px}
 th{background:#fff0f5}
-#message{margin:12px 0;font-size:14px}
+#message{margin:12px 0;font-size:14px;white-space:pre-wrap}
 .email{color:#a65d7b;font-weight:bold}
 .search-help{font-size:13px;color:#987d88;line-height:1.7}
 .count{font-weight:bold;margin:15px 0}
+.status-done{color:#31945b;font-weight:bold}
 </style>
 </head>
 <body>
@@ -69,10 +73,12 @@ placeholder="구매자 이메일 또는 주문번호, 상품명 입력">
 <th>구매 금액</th>
 <th>회원 UID</th>
 <th>상태</th>
+<th>예상 적립</th>
+<th>관리</th>
 </tr>
 </thead>
 <tbody id="orderList">
-<tr><td colspan="7">불러오는 중...</td></tr>
+<tr><td colspan="9">불러오는 중...</td></tr>
 </tbody>
 </table>
 </div>
@@ -92,6 +98,10 @@ function escapeHTML(value) {
   })[c]);
 }
 
+function showMessage(message){
+  $("message").textContent = message;
+}
+
 function getStatus(status) {
   const labels = {
     completed:"구매 완료",
@@ -99,14 +109,14 @@ function getStatus(status) {
     pending:"대기 중",
     cancelled:"취소",
     refunded:"환불",
-    delivered:"배송 완료"
+    delivered:"전달 완료"
   };
   return labels[status] || status || "-";
 }
 
 async function loadOrders(keyword = "") {
   $("orderList").innerHTML =
-    '<tr><td colspan="7">조회 중...</td></tr>';
+    '<tr><td colspan="9">조회 중...</td></tr>';
 
   $("count").textContent = "주문 내역 조회 중...";
 
@@ -116,7 +126,7 @@ async function loadOrders(keyword = "") {
 
   if(error) {
     $("orderList").innerHTML =
-      '<tr><td colspan="7">조회에 실패했습니다.</td></tr>';
+      '<tr><td colspan="9">조회에 실패했습니다.</td></tr>';
     $("count").textContent = "조회 실패";
     showMessage("주문 조회 실패: " + error.message);
     return;
@@ -124,25 +134,83 @@ async function loadOrders(keyword = "") {
 
   if(!data || data.length === 0) {
     $("orderList").innerHTML =
-      '<tr><td colspan="7">검색 결과가 없습니다.</td></tr>';
+      '<tr><td colspan="9">검색 결과가 없습니다.</td></tr>';
     $("count").textContent = "검색 결과 0건";
     return;
   }
 
   $("count").textContent = `검색 결과 ${data.length}건`;
 
-  $("orderList").innerHTML = data.map(order => `
-    <tr>
-      <td>${new Date(order.created_at).toLocaleString("ko-KR")}</td>
-      <td>${escapeHTML(order.order_number)}</td>
-      <td class="email">${escapeHTML(order.buyer_email || "이메일 없음")}</td>
-      <td>${escapeHTML(order.product_title)}</td>
-      <td>${Number(order.price || 0).toLocaleString("ko-KR")} P</td>
-      <td>${escapeHTML(order.user_id)}</td>
-      <td>${escapeHTML(getStatus(order.status))}</td>
-    </tr>
-  `).join("");
+  $("orderList").innerHTML = data.map(order => {
+    const reward = Math.round(Number(order.price || 0) * 0.005);
+    const done = order.status === "delivered";
+    const blocked = ["cancelled","refunded"].includes(order.status);
+
+    let action = "";
+
+    if(done) {
+      action = '<span class="status-done">적립 처리 완료</span>';
+    } else if(blocked) {
+      action = '<span>처리 불가</span>';
+    } else {
+      action = `
+        <button class="deliver"
+          data-order-id="${escapeHTML(order.id)}">
+          전달 완료
+        </button>
+      `;
+    }
+
+    return `
+      <tr>
+        <td>${new Date(order.created_at).toLocaleString("ko-KR")}</td>
+        <td>${escapeHTML(order.order_number)}</td>
+        <td class="email">${escapeHTML(order.buyer_email || "이메일 없음")}</td>
+        <td>${escapeHTML(order.product_title)}</td>
+        <td>${Number(order.price || 0).toLocaleString("ko-KR")} P</td>
+        <td>${escapeHTML(order.user_id)}</td>
+        <td>${escapeHTML(getStatus(order.status))}</td>
+        <td>${reward.toLocaleString("ko-KR")} P</td>
+        <td>${action}</td>
+      </tr>
+    `;
+  }).join("");
 }
+
+async function deliverOrder(orderId, button) {
+  if(!confirm("이 주문을 전달 완료 처리할까요?\n구매 금액의 0.5%가 자동 적립됩니다.")) {
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "처리 중...";
+
+  const {data,error} = await db.rpc("admin_deliver_order", {
+    p_order_id: orderId
+  });
+
+  if(error) {
+    showMessage("전달 완료 처리 실패: " + error.message);
+    button.disabled = false;
+    button.textContent = "전달 완료";
+    return;
+  }
+
+  showMessage(
+    "전달 완료 처리 성공!\n구매자에게 " +
+    Number(data || 0).toLocaleString("ko-KR") +
+    "P가 적립되었습니다."
+  );
+
+  await loadOrders($("searchInput").value);
+}
+
+$("orderList").addEventListener("click", event => {
+  const button = event.target.closest("button[data-order-id]");
+  if(!button) return;
+
+  deliverOrder(button.dataset.orderId, button);
+});
 
 function searchOrders() {
   loadOrders($("searchInput").value);
