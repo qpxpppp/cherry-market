@@ -11,11 +11,14 @@
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;background:#fff8fb;color:#49343e;font-family:Arial,"Noto Sans KR",sans-serif}
+
 header{padding:65px 20px 45px;text-align:center;background:linear-gradient(145deg,#fce5ed,#f6c8d9,#f9e4ec)}
 .logo{font-size:34px;font-weight:900;letter-spacing:2px;color:#a63d62}
 .subtitle{margin-top:10px;font-size:10px;letter-spacing:3px;color:#986276}
 .hero-text{margin:25px auto 0;max-width:340px;font-size:12px;line-height:2;color:#80566a;word-break:keep-all}
+
 main{display:block;width:100%;max-width:780px;margin:0 auto;padding:22px 16px 40px}
+
 .section{display:block;width:100%;background:white;border:1px solid #f1dce4;border-radius:16px;padding:20px;margin:17px 0;box-shadow:0 4px 15px rgba(180,100,130,.05)}
 .section-title{margin:0 0 13px;color:#a7476a;font-size:16px}
 .signup-text{font-size:13px;line-height:1.8;color:#765966;margin:0}
@@ -42,6 +45,24 @@ main{display:block;width:100%;max-width:780px;margin:0 auto;padding:22px 16px 40
 .notice-group h4{margin:0 0 14px;font-size:15px;color:#a7476a}
 .notice-group p{font-size:13px;line-height:2;color:#765966;margin:0 0 12px;padding-left:4px;word-break:keep-all}
 .notice-group strong{color:#ad456c}
+
+.topup-shortcut{
+display:block;
+width:100%;
+margin-top:15px;
+padding:16px;
+border:0;
+border-radius:11px;
+background:linear-gradient(135deg,#f8d5e2,#f2b9ce);
+color:#963c60;
+font-size:14px;
+font-weight:bold;
+text-align:center;
+text-decoration:none;
+cursor:pointer;
+box-shadow:0 3px 10px rgba(180,100,130,.10);
+}
+.topup-shortcut:active{opacity:.8}
 
 #products-section{display:block;width:100%;margin-top:25px}
 #products-section h3{color:#754052;margin:0 0 15px}
@@ -157,6 +178,10 @@ CHERRY MARKET을 이용해 주셔서 감사합니다. 💗
 <p><strong>03. 잔액 환불</strong><br>충전 후 남은 잔액은 환불이 불가능합니다.</p>
 </div>
 </div>
+
+<a href="topup.html" class="topup-shortcut" id="topupShortcut">
+💳 포인트 충전하기 →
+</a>
 </section>
 
 <section id="products-section">
@@ -330,7 +355,6 @@ const count=min===max?`${min}개`:`${min}~${max}개`;
 return `4성 ${count}`;
 }
 
-// 상품 출력
 function render(){
 const keyword=$("search").value.trim().toLowerCase();
 
