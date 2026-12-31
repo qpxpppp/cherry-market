@@ -43,19 +43,24 @@ main{display:block;width:100%;max-width:780px;margin:0 auto;padding:22px 16px 40
 .notice-group h4{margin:0 0 14px;font-size:15px;color:#a7476a}
 .notice-group p{font-size:13px;line-height:2;color:#765966;margin:0 0 12px;padding-left:4px;word-break:keep-all}
 .notice-group strong{color:#ad456c}
+
 #products-section{display:block;width:100%;margin-top:25px}
 #products-section h3{color:#754052;margin:0 0 15px}
 .tabs{display:flex;gap:7px;margin:15px 0}
 .tabs button{flex:1;padding:12px 4px;border:1px solid #edc5d3;background:white;color:#88445d;border-radius:9px;font-weight:bold;font-size:12px;cursor:pointer}
 .tabs button.active{background:#bd587c;color:white}
 #search{width:100%;padding:14px;border:1px solid #e8cbd5;border-radius:10px;font-size:14px;background:white}
+
+/* 상품 카드 */
 .product{display:block;background:white;border:1px solid #f0dce3;border-radius:13px;padding:16px;margin:12px 0}
-.game{font-size:11px;color:#b04c72;background:#fff0f5;padding:5px 8px;border-radius:6px}
-.name{font-size:16px;font-weight:bold;margin:12px 0}
-.meta{font-size:12px;color:#987b87}
-.price{font-size:18px;font-weight:bold;color:#b3436d;margin-top:12px}
-.status{font-size:11px;color:#27865d}
-.sold{color:#999}
+.game{display:inline-block;font-size:11px;color:#b04c72;background:#fff0f5;padding:5px 8px;border-radius:6px;margin-bottom:12px}
+.product-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.name{font-size:15px;font-weight:bold;line-height:1.5;min-width:0;overflow-wrap:anywhere}
+.status{flex-shrink:0;font-size:11px;color:#27865d;background:#effaf4;padding:5px 9px;border-radius:20px;font-weight:bold}
+.status.sold{color:#999;background:#f2f2f2}
+.product-info-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}
+.meta{font-size:12px;color:#987b87;line-height:1.6}
+.price{flex-shrink:0;font-size:17px;font-weight:bold;color:#b3436d;text-align:right}
 .quantity{display:flex;align-items:center;justify-content:space-between;margin-top:15px;padding-top:12px;border-top:1px solid #f5e8ed}
 .stepper{display:flex;align-items:center;gap:12px}
 .stepper button{width:36px;height:36px;border:0;border-radius:9px;background:#fff0f5;color:#b3436d;font-size:22px;font-weight:bold;cursor:pointer}
@@ -66,10 +71,14 @@ main{display:block;width:100%;max-width:780px;margin:0 auto;padding:22px 16px 40
 .buy:disabled{background:#ccc}
 .empty{text-align:center;padding:30px;background:white;border-radius:12px;color:#987b87;line-height:1.8}
 footer{text-align:center;padding:30px;color:#b28b9a;font-size:11px;line-height:1.8}
+
 @media(max-width:380px){
  .logo{font-size:29px}
  .section,.auth-section{padding:16px}
  .tabs button{font-size:11px}
+ .product{padding:13px}
+ .name{font-size:14px}
+ .price{font-size:16px}
 }
 </style>
 </head>
@@ -102,7 +111,6 @@ footer{text-align:center;padding:30px;color:#b28b9a;font-size:11px;line-height:1
  </div>
 </section>
 
-<!-- 로그인 / 회원가입 -->
 <section class="auth-section">
  <h3 class="auth-title">🔐 로그인 및 회원가입</h3>
  <div id="authForm">
@@ -203,7 +211,6 @@ function getGameType(game){
  return value;
 }
 
-// 로그인 상태 표시
 function showAuth(user){
  if(user){
   $("authForm").style.display="none";
@@ -216,7 +223,6 @@ function showAuth(user){
  }
 }
 
-// 로그인
 $("loginBtn").addEventListener("click",async()=>{
  const email=$("authEmail").value.trim();
  const password=$("authPassword").value;
@@ -244,7 +250,6 @@ $("loginBtn").addEventListener("click",async()=>{
  alert("로그인되었습니다. 🍒");
 });
 
-// 회원가입
 $("signupBtn").addEventListener("click",async()=>{
  const email=$("authEmail").value.trim();
  const password=$("authPassword").value;
@@ -287,7 +292,6 @@ $("signupBtn").addEventListener("click",async()=>{
  }
 });
 
-// 로그아웃
 $("logoutBtn").addEventListener("click",async()=>{
  const {error}=await db.auth.signOut();
 
@@ -300,7 +304,6 @@ $("logoutBtn").addEventListener("click",async()=>{
  alert("로그아웃되었습니다.");
 });
 
-// 로그인 상태 확인
 async function checkLogin(){
  const {data,error}=await db.auth.getSession();
 
@@ -312,7 +315,6 @@ async function checkLogin(){
  showAuth(data.session?.user||null);
 }
 
-// 로그인 상태 변경 감지
 db.auth.onAuthStateChange((event,session)=>{
  showAuth(session?.user||null);
 });
@@ -348,14 +350,25 @@ function render(){
   const qty=quantities[p.id]||0;
   const sold=stock===0;
   const total=Number(p.price)*qty;
+  const gameType=getGameType(p.game);
+
+  const starLabel=gameType==="뱅드림"?"5성":"4성";
+  const starCount=Number(p.stars)||0;
 
   return `
   <article class="product">
    <span class="game">${esc(p.game||"GAME")}</span>
-   <div class="name">${esc(p.title)}</div>
-   <div class="meta">⭐ 4성 ${Number(p.stars)||0}개 · 재고 ${stock}개</div>
-   <div class="price">${money(p.price)}원</div>
-   <div class="${sold?"status sold":"status"}">${sold?"품절":"판매 중"}</div>
+
+   <div class="product-head">
+    <div class="name">${esc(p.title)}</div>
+    <span class="status ${sold?"sold":""}">${sold?"품절":"판매 중"}</span>
+   </div>
+
+   <div class="product-info-row">
+    <div class="meta">${starLabel} ${starCount}개 · 재고 ${stock}개</div>
+    <div class="price">${money(p.price)}원</div>
+   </div>
+
    <div class="quantity">
     <strong>구매 수량</strong>
     <div class="stepper">
@@ -364,6 +377,7 @@ function render(){
      <button type="button" data-id="${p.id}" data-delta="1" ${sold||qty>=Math.min(stock,10)?"disabled":""}>+</button>
     </div>
    </div>
+
    <div class="subtotal">선택 금액 ${money(total)}원</div>
    <button type="button" class="buy" data-buy="${p.id}" ${qty<=0||sold?"disabled":""}>
     ${sold?"품절":"선택 상품 구매하기"}
@@ -372,7 +386,6 @@ function render(){
  }).join("");
 }
 
-// 수량 변경
 function changeQty(id,delta){
  const p=products.find(x=>x.id===id);
  if(!p)return;
@@ -384,7 +397,6 @@ function changeQty(id,delta){
  render();
 }
 
-// 상품 버튼
 $("products").addEventListener("click",function(e){
  const step=e.target.closest("button[data-id]");
 
@@ -405,7 +417,6 @@ $("products").addEventListener("click",function(e){
  }
 });
 
-// 게임 탭
 document.querySelectorAll(".tabs button").forEach(btn=>{
  btn.addEventListener("click",()=>{
   selectedGame=btn.dataset.game;
@@ -417,7 +428,6 @@ document.querySelectorAll(".tabs button").forEach(btn=>{
 
 $("search").addEventListener("input",render);
 
-// 상품 불러오기
 async function loadProducts(){
  try{
   const {data,error}=await db
