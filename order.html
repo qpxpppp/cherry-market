@@ -4,258 +4,120 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>구매 / 포인트 충전 | CHERRY MARKET</title>
+<title>CHERRY MARKET</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 *{box-sizing:border-box}
-
 body{
- margin:0;
- padding:16px;
- background:#fff7fa;
- color:#46323b;
- font-family:Arial,"Noto Sans KR",sans-serif;
+ margin:0;padding:16px;background:#fff7fa;color:#46323b;
+ font-family:Arial,"Noto Sans KR",sans-serif
 }
-
 main{
- max-width:520px;
- margin:20px auto;
- background:white;
- padding:20px;
- border-radius:16px;
+ max-width:520px;margin:20px auto;background:white;
+ padding:20px;border-radius:16px
 }
-
 h2{text-align:center;color:#bd587c}
-
 h3{
- margin-top:28px;
- border-bottom:1px solid #f5dce6;
- padding-bottom:9px;
+ margin-top:25px;border-bottom:1px solid #f5dce6;
+ padding-bottom:9px
 }
-
 input,select,button{
- width:100%;
- padding:13px;
- margin:6px 0;
- border:1px solid #ead7df;
- border-radius:9px;
- font-size:15px;
+ width:100%;padding:13px;margin:6px 0;
+ border:1px solid #ead7df;border-radius:9px;font-size:15px
 }
-
 button{
- background:#bd587c;
- color:white;
- border:0;
- font-weight:bold;
- cursor:pointer;
+ background:#bd587c;color:white;border:0;
+ font-weight:bold;cursor:pointer
 }
-
-button:disabled{
- opacity:.4;
- cursor:not-allowed;
-}
-
+button:disabled{opacity:.4;cursor:not-allowed}
 .secondary{background:#777}
-
 .balance{
- background:#fff0f6;
- padding:17px;
- border-radius:12px;
- text-align:center;
- margin:15px 0;
+ background:#fff0f6;padding:17px;border-radius:12px;
+ text-align:center;margin:15px 0
 }
-
-.points{
- font-size:27px;
- font-weight:bold;
- color:#bd587c;
-}
-
+.points{font-size:27px;font-weight:bold;color:#bd587c}
 .product,.cart-item,.order{
- padding:14px;
- border:1px solid #f2d9e4;
- border-radius:10px;
- margin:10px 0;
+ padding:14px;border:1px solid #f2d9e4;
+ border-radius:10px;margin:10px 0
 }
-
 .product strong{display:block}
-
-.product p{
- margin:7px 0;
- color:#777;
- font-size:13px;
+.product p{margin:7px 0;color:#777;font-size:13px}
+.price,.subtotal{
+ color:#bd587c;font-weight:bold
 }
-
-.price{
- color:#bd587c;
- font-weight:bold;
-}
-
 .cart-item{background:#fffafd}
-
 .counter{
- display:flex;
- align-items:center;
- justify-content:space-between;
- margin-top:13px;
- padding-top:12px;
- border-top:1px solid #f5e8ed;
+ display:flex;align-items:center;justify-content:space-between;
+ margin-top:13px;padding-top:12px;border-top:1px solid #f5e8ed
 }
-
-.counter-controls{
- display:flex;
- align-items:center;
- gap:12px;
-}
-
+.counter-controls{display:flex;align-items:center;gap:12px}
 .counter-controls button{
- width:38px;
- height:38px;
- padding:0;
- margin:0;
- background:#fff0f5;
- color:#bd587c;
- font-size:23px;
+ width:38px;height:38px;padding:0;margin:0;
+ background:#fff0f5;color:#bd587c;font-size:23px
 }
-
-.qty{
- min-width:20px;
- text-align:center;
- font-weight:bold;
-}
-
-.subtotal{
- text-align:right;
- color:#bd587c;
- font-weight:bold;
- margin-top:10px;
-}
-
-.cart-controls{
- display:flex;
- align-items:center;
- gap:6px;
- margin-top:10px;
-}
-
-.cart-controls button{
- width:auto;
- flex:1;
- padding:10px 5px;
- margin:0;
-}
-
-.order{
- background:#fff7fa;
- overflow-wrap:anywhere;
-}
-
-.small{
- font-size:13px;
- color:#888;
- line-height:1.6;
-}
-
-#message{
- white-space:pre-wrap;
- margin-top:12px;
- color:#d34b75;
- font-size:14px;
-}
-
-.total{
- font-size:21px;
- font-weight:bold;
- text-align:right;
- color:#bd587c;
- margin:15px 0;
-}
-
+.qty{min-width:20px;text-align:center;font-weight:bold}
+.subtotal{text-align:right;margin-top:10px}
+.cart-controls{display:flex;align-items:center;gap:6px;margin-top:10px}
+.cart-controls button{flex:1;padding:10px 5px;margin:0}
+.order{background:#fff7fa;overflow-wrap:anywhere}
+.small{font-size:13px;color:#888;line-height:1.6}
+#message{white-space:pre-wrap;margin-top:12px;color:#d34b75;font-size:14px}
+.total{font-size:21px;font-weight:bold;text-align:right;color:#bd587c;margin:15px 0}
 .notice{
- background:#fff7fa;
- padding:12px;
- border-radius:9px;
- font-size:13px;
- color:#777;
- line-height:1.7;
+ background:#fff7fa;padding:12px;border-radius:9px;
+ font-size:13px;color:#777;line-height:1.7
 }
-
-.empty{
- text-align:center;
- color:#999;
- padding:20px;
-}
+.empty{text-align:center;color:#999;padding:20px}
 
 /* 게임 탭 */
-.game-tabs{
- display:flex;
- gap:10px;
- margin:15px 0;
-}
-
+.game-tabs{display:flex;gap:10px;margin:15px 0}
 .game-tab{
- flex:1;
- background:#fff0f6;
- color:#bd587c;
- border:1px solid #f1d2df;
- padding:13px 5px;
- border-radius:10px;
- font-weight:bold;
+ flex:1;background:#fff0f6;color:#bd587c;
+ border:1px solid #f1d2df;padding:13px 5px;border-radius:10px
 }
+.game-tab.active{background:#bd587c;color:white}
 
-.game-tab.active{
- background:#bd587c;
- color:white;
+/* 구매자 메뉴 */
+.buyer-tabs{
+ display:grid;grid-template-columns:repeat(2,1fr);
+ gap:8px;margin:18px 0
 }
+.buyer-tab{
+ background:#fff0f6;color:#bd587c;
+ border:1px solid #f1d2df;border-radius:10px;
+ padding:13px 5px;font-size:14px
+}
+.buyer-tab.active{background:#bd587c;color:white}
+.buyer-view{display:none}
+.buyer-view.active{display:block}
 
-/* 계좌 안내 */
+/* 계좌 */
 .bank-box{
- display:none;
- background:#fff0f6;
- border:1px solid #f1d2df;
- padding:16px;
- border-radius:12px;
- margin-top:15px;
+ display:none;background:#fff0f6;border:1px solid #f1d2df;
+ padding:16px;border-radius:12px;margin-top:15px
 }
-
-.bank-box h4{
- margin:0 0 12px;
- color:#bd587c;
- font-size:17px;
-}
-
+.bank-box h4{margin:0 0 12px;color:#bd587c;font-size:17px}
 .bank-inline{
- display:grid;
- grid-template-columns:auto minmax(0,1fr) auto;
- align-items:center;
- gap:8px;
- padding:12px 0;
- border-top:1px solid #f1dce5;
- border-bottom:1px solid #f1dce5;
- white-space:nowrap;
- font-size:13px;
+ display:grid;grid-template-columns:auto minmax(0,1fr) auto;
+ align-items:center;gap:8px;padding:12px 0;
+ border-top:1px solid #f1dce5;border-bottom:1px solid #f1dce5;
+ white-space:nowrap;font-size:13px
 }
-
-.bank-name,.bank-holder{
- font-weight:bold;
- color:#46323b;
-}
-
+.bank-name,.bank-holder{font-weight:bold;color:#46323b}
 .bank-number{
- min-width:0;
- text-align:center;
- font-size:clamp(12px,3.5vw,16px);
- font-weight:bold;
- color:#bd587c;
- white-space:nowrap;
- letter-spacing:-.4px;
+ min-width:0;text-align:center;font-size:clamp(12px,3.5vw,16px);
+ font-weight:bold;color:#bd587c;white-space:nowrap;letter-spacing:-.4px
 }
+.bank-copy{margin-top:12px;width:100%}
 
-.bank-copy{
- margin-top:12px;
- width:100%;
+/* 포인트 내역 */
+.point-history-item{
+ padding:14px;border:1px solid #f2d9e4;
+ border-radius:10px;margin:10px 0;background:#fffafd
 }
+.point-plus{color:#d85b87;font-weight:bold;font-size:18px}
+.point-minus{color:#3979b8;font-weight:bold;font-size:18px}
 
 @media(max-width:380px){
  main{padding:14px}
@@ -276,16 +138,12 @@ button:disabled{
  <h3>회원 로그인</h3>
  <input id="email" type="email" placeholder="이메일">
  <input id="password" type="password" placeholder="비밀번호">
-
  <button id="loginBtn">로그인</button>
  <button id="signupBtn" class="secondary">회원가입</button>
-
- <p class="small">
- 구매 및 포인트 충전은 로그인 후 이용할 수 있습니다.
- </p>
+ <p class="small">구매 및 포인트 충전은 로그인 후 이용할 수 있습니다.</p>
 </section>
 
-<!-- 쇼핑 영역 -->
+<!-- 구매자 영역 -->
 <section id="shopArea" style="display:none">
 
  <div class="balance">
@@ -296,132 +154,134 @@ button:disabled{
  <p id="userEmail" class="small"></p>
  <button id="logoutBtn" class="secondary">로그아웃</button>
 
- <!-- 포인트 적립 내역 -->
- <h3>🍒 포인트 적립 내역</h3>
- <div id="pointHistory">내역을 불러오는 중...</div>
-
- <!-- 상품 구매 -->
- <h3>🍒 상품 구매</h3>
-
- <div class="game-tabs">
-  <button type="button" class="game-tab active" id="sekaiTab">
-   🎤 프로젝트 세카이
-  </button>
-
-  <button type="button" class="game-tab" id="bandoriTab">
-   🎸 뱅드림
-  </button>
+ <!-- 메뉴 -->
+ <div class="buyer-tabs">
+  <button class="buyer-tab active" id="menuPurchase"
+   onclick="showBuyerTab('purchase')">🛍️ 상품 구매</button>
+  <button class="buyer-tab" id="menuTopup"
+   onclick="showBuyerTab('topup')">💳 포인트 충전</button>
+  <button class="buyer-tab" id="menuOrders"
+   onclick="showBuyerTab('orders')">📦 구매 내역</button>
+  <button class="buyer-tab" id="menuPoints"
+   onclick="showBuyerTab('points')">🍒 포인트 내역</button>
  </div>
 
- <div id="products">상품을 불러오는 중...</div>
+ <!-- 상품 구매 -->
+ <div id="viewPurchase" class="buyer-view active">
+  <h3>🍒 상품 구매</h3>
 
- <!-- 장바구니 -->
- <h3>🛒 장바구니</h3>
- <div id="cart">장바구니가 비어 있습니다.</div>
+  <div class="game-tabs">
+   <button type="button" class="game-tab active" id="sekaiTab">
+    🎤 프로젝트 세카이
+   </button>
+   <button type="button" class="game-tab" id="bandoriTab">
+    🎸 뱅드림
+   </button>
+  </div>
 
- <div class="total" id="cartTotal">총 0P</div>
+  <div id="products">상품을 불러오는 중...</div>
 
- <button id="buyBtn" disabled>
-  장바구니 상품 한 번에 구매하기
- </button>
+  <h3>🛒 장바구니</h3>
+  <div id="cart">장바구니가 비어 있습니다.</div>
+  <div class="total" id="cartTotal">총 0P</div>
 
- <div class="notice">
-  상품별 수량은 +와 − 버튼으로 조절할 수 있습니다.<br>
-  한 번에 최대 20종류, 상품별 최대 10개까지 구매할 수 있습니다.
+  <button id="buyBtn" disabled>장바구니 상품 한 번에 구매하기</button>
+
+  <div class="notice">
+   상품별 수량은 +와 − 버튼으로 조절할 수 있습니다.<br>
+   한 번에 최대 20종류, 상품별 최대 10개까지 구매할 수 있습니다.
+  </div>
  </div>
 
  <!-- 포인트 충전 -->
- <h3 id="topup">💳 포인트 충전</h3>
+ <div id="viewTopup" class="buyer-view">
+  <h3>💳 포인트 충전</h3>
 
- <div class="notice">
-  <strong>포인트 충전 방법</strong><br>
-  1. 충전할 금액을 입력해 주세요.<br>
-  2. 입금자명을 입력해 주세요.<br>
-  3. 충전 신청 버튼을 눌러 주세요.<br>
-  4. 신청 완료 후 표시되는 계좌로 입금해 주세요.<br>
-  5. 관리자 입금 확인 및 승인 후 포인트가 지급됩니다.<br><br>
-  최소 충전 금액은 1,000원이며, 원하는 금액을 자유롭게 입력할 수 있습니다.
- </div>
-
- <label for="amount">충전 금액 (원)</label>
- <input
-  id="amount"
-  type="number"
-  min="1000"
-  max="2147483647"
-  step="1"
-  inputmode="numeric"
-  placeholder="충전 금액을 입력해 주세요"
- >
-
- <label for="depositor">입금자명</label>
- <input
-  id="depositor"
-  type="text"
-  maxlength="50"
-  placeholder="실제 입금자명"
- >
-
- <button id="topupBtn">충전 신청하기</button>
-
- <div id="bankInfo" class="bank-box">
-  <h4>🍒 입금 계좌 안내</h4>
-
-  <div class="bank-inline">
-   <span id="bankName" class="bank-name"></span>
-   <span id="bankNumber" class="bank-number"></span>
-   <span id="bankHolder" class="bank-holder"></span>
+  <div class="notice">
+   <strong>포인트 충전 방법</strong><br>
+   1. 충전할 금액을 입력해 주세요.<br>
+   2. 입금자명을 입력해 주세요.<br>
+   3. 충전 신청 버튼을 눌러 주세요.<br>
+   4. 신청 완료 후 표시되는 계좌로 입금해 주세요.<br>
+   5. 관리자 입금 확인 및 승인 후 포인트가 지급됩니다.<br><br>
+   최소 충전 금액은 1,000원입니다.
   </div>
 
-  <button type="button" class="bank-copy" id="copyBankBtn">
-   계좌번호 복사하기
-  </button>
- </div>
+  <label for="amount">충전 금액 (원)</label>
+  <input id="amount" type="number" min="1000"
+   max="2147483647" step="1" inputmode="numeric"
+   placeholder="충전 금액을 입력해 주세요">
 
- <div class="notice" style="margin-top:12px">
-  신청한 금액과 동일한 금액을 입금해 주세요.<br>
-  관리자가 입금을 확인한 후 포인트를 지급합니다.
- </div>
+  <label for="depositor">입금자명</label>
+  <input id="depositor" type="text" maxlength="50"
+   placeholder="실제 입금자명">
 
- <!-- 충전 신청 내역 -->
- <h3>충전 신청 내역</h3>
- <div id="topupHistory">내역을 불러오는 중...</div>
+  <button id="topupBtn">충전 신청하기</button>
+
+  <div id="bankInfo" class="bank-box">
+   <h4>🍒 입금 계좌 안내</h4>
+   <div class="bank-inline">
+    <span id="bankName" class="bank-name"></span>
+    <span id="bankNumber" class="bank-number"></span>
+    <span id="bankHolder" class="bank-holder"></span>
+   </div>
+   <button type="button" class="bank-copy" id="copyBankBtn">
+    계좌번호 복사하기
+   </button>
+  </div>
+
+  <div class="notice" style="margin-top:12px">
+   신청한 금액과 동일한 금액을 입금해 주세요.
+   관리자가 입금을 확인한 후 포인트를 지급합니다.
+  </div>
+
+  <h3>충전 신청 내역</h3>
+  <div id="topupHistory">내역을 불러오는 중...</div>
+ </div>
 
  <!-- 구매 내역 -->
- <h3>최근 구매 내역</h3>
- <div id="orders">구매 내역을 불러오는 중...</div>
+ <div id="viewOrders" class="buyer-view">
+  <h3>📦 최근 구매 내역</h3>
+  <div id="orders">구매 내역을 불러오는 중...</div>
 
- <p class="small">
-  구매한 계정 정보는 계정 확인 페이지에서 확인할 수 있습니다.
- </p>
+  <p class="small">
+   구매한 계정 정보는 계정 확인 페이지에서 확인할 수 있습니다.
+  </p>
 
- <button class="secondary" id="deliveryBtn">
-  계정 정보 확인하기
- </button>
+  <button class="secondary" id="deliveryBtn">계정 정보 확인하기</button>
+ </div>
+
+ <!-- 포인트 내역 -->
+ <div id="viewPoints" class="buyer-view">
+  <h3>🍒 포인트 적립 · 사용 내역</h3>
+
+  <div class="balance">
+   <div>현재 보유 포인트</div>
+   <div class="points" id="historyBalance">조회 중...</div>
+  </div>
+
+  <div class="notice">
+   구매 적립, 포인트 사용, 관리자 지급 및 차감 내역을 확인할 수 있습니다.
+  </div>
+
+  <button id="pointRefreshBtn">내역 새로고침</button>
+  <div id="pointHistory">내역을 불러오는 중...</div>
+ </div>
 
 </section>
 
 <!-- 구매 완료 -->
 <section id="completeArea" style="display:none">
  <h3>🎉 구매 완료!</h3>
-
  <p class="small">
   구매한 상품별 주문번호입니다. 계정 확인 시 필요하니 보관해 주세요.
  </p>
-
  <div id="newOrders"></div>
-
- <button id="copyBtn" class="secondary">
-  주문번호 전체 복사
- </button>
-
- <button id="goDeliveryBtn">
-  계정 정보 확인하기
- </button>
+ <button id="copyBtn" class="secondary">주문번호 전체 복사</button>
+ <button id="goDeliveryBtn">계정 정보 확인하기</button>
 </section>
 
 <div id="message"></div>
-
 </main>
 
 <script>
@@ -429,11 +289,7 @@ button:disabled{
 const SUPABASE_URL="https://aljwtofejtgpgpapkqpo.supabase.co";
 const SUPABASE_KEY="sb_publishable_8uvmVdY6qICfiXyF9vN7ew_l9BKcdz3";
 
-const db=window.supabase.createClient(
- SUPABASE_URL,
- SUPABASE_KEY
-);
-
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
 
 /* 계좌 정보 */
@@ -441,7 +297,7 @@ const BANK_NAME="토스뱅크";
 const BANK_NUMBER="100091219896";
 const BANK_HOLDER="ㅇㅎㅈ";
 
-/* 상태 변수 */
+/* 상태 */
 let currentUser=null;
 let products=[];
 let cart={};
@@ -464,7 +320,27 @@ function formatBankNumber(number){
  return number.replace(/^(\d{4})(\d{4})(\d+)$/,"$1-$2-$3");
 }
 
-/* 계좌 안내 */
+/* 구매자 메뉴 */
+function showBuyerTab(tab){
+ const names=["purchase","topup","orders","points"];
+
+ names.forEach(name=>{
+  const view="view"+name.charAt(0).toUpperCase()+name.slice(1);
+  const menu="menu"+name.charAt(0).toUpperCase()+name.slice(1);
+
+  $(view).classList.toggle("active",name===tab);
+  $(menu).classList.toggle("active",name===tab);
+ });
+
+ if(tab==="points"){
+  loadPointHistory();
+ }
+
+ if(tab==="orders")loadOrders();
+ if(tab==="topup")loadTopupHistory();
+}
+
+/* 계좌 */
 function showBankInfo(){
  $("bankName").textContent=BANK_NAME;
  $("bankNumber").textContent=formatBankNumber(BANK_NUMBER);
@@ -472,7 +348,6 @@ function showBankInfo(){
  $("bankInfo").style.display="block";
 }
 
-/* 복사 */
 async function copyText(text){
  try{
   await navigator.clipboard.writeText(text);
@@ -496,18 +371,14 @@ function getGameType(game){
   value.includes("bandori")||
   value.includes("걸즈 밴드")||
   value.includes("걸즈밴드")
- ){
-  return "bandori";
- }
+ )return "bandori";
 
  if(
   value.includes("프세카")||
   value.includes("프로젝트 세카이")||
   value.includes("project sekai")||
   value.includes("プロセカ")
- ){
-  return "sekai";
- }
+ )return "sekai";
 
  return "other";
 }
@@ -515,14 +386,12 @@ function getGameType(game){
 /* 게임 탭 */
 function selectGame(game){
  activeGame=game;
-
  $("sekaiTab").classList.toggle("active",game==="sekai");
  $("bandoriTab").classList.toggle("active",game==="bandori");
-
  renderProducts();
 }
 
-/* 메인 페이지에서 넘어온 상품 */
+/* 메인에서 넘어온 상품 */
 function applyIncomingProduct(){
  if(prefillApplied)return;
  prefillApplied=true;
@@ -552,15 +421,13 @@ function applyIncomingProduct(){
  }
 
  const finalQty=Math.min(qty,allowed);
-
  cart[id]=finalQty;
  selectedQty[id]=finalQty;
 
- if(finalQty<qty){
-  message("재고에 맞춰 수량을 "+finalQty+"개로 조정했습니다.");
- }else{
-  message("메인 페이지에서 선택한 상품이 장바구니에 담겼습니다.");
- }
+ message(finalQty<qty
+  ?"재고에 맞춰 수량을 "+finalQty+"개로 조정했습니다."
+  :"메인 페이지에서 선택한 상품이 장바구니에 담겼습니다."
+ );
 }
 
 /* 보유 포인트 */
@@ -574,25 +441,29 @@ async function loadProfile(){
 
  if(error||!data){
   $("points").textContent="조회 실패";
+  $("historyBalance").textContent="조회 실패";
   message("포인트 조회 오류: "+(error?.message||"회원 정보를 찾을 수 없습니다."));
   return;
  }
 
  $("points").textContent=won(data.points)+"P";
+ $("historyBalance").textContent=won(data.points)+"P";
 }
 
-/* 포인트 적립 내역 */
+/* 포인트 내역 */
 async function loadPointHistory(){
  if(!currentUser)return;
 
  const area=$("pointHistory");
  area.textContent="내역을 불러오는 중...";
 
+ await loadProfile();
+
  const {data,error}=await db.from("point_transactions")
   .select("order_id,amount,description,created_at")
   .eq("user_id",currentUser.id)
   .order("created_at",{ascending:false})
-  .limit(50);
+  .limit(100);
 
  if(error){
   area.textContent="포인트 내역 조회 실패: "+error.message;
@@ -602,44 +473,53 @@ async function loadPointHistory(){
  area.replaceChildren();
 
  if(!data||data.length===0){
-  area.textContent="아직 포인트 적립 내역이 없습니다.";
+  area.textContent="아직 포인트 내역이 없습니다.";
   return;
  }
 
- const orderIds=[...new Set(data.map(item=>item.order_id))];
-
- const {data:orders,error:orderError}=await db.from("orders")
-  .select("id,order_number")
-  .in("id",orderIds)
-  .eq("user_id",currentUser.id);
+ const orderIds=[...new Set(
+  data.map(item=>item.order_id).filter(Boolean)
+ )];
 
  const orderMap={};
 
- if(!orderError&&orders){
-  orders.forEach(order=>{
-   orderMap[order.id]=order.order_number;
-  });
+ if(orderIds.length){
+  const {data:orders}=await db.from("orders")
+   .select("id,order_number")
+   .in("id",orderIds)
+   .eq("user_id",currentUser.id);
+
+  if(orders){
+   orders.forEach(order=>{
+    orderMap[order.id]=order.order_number;
+   });
+  }
  }
 
  data.forEach(item=>{
   const box=document.createElement("div");
-  box.className="order";
+  box.className="point-history-item";
 
-  const title=document.createElement("strong");
-  title.textContent="+"+won(item.amount)+"P";
+  const amount=Number(item.amount);
 
-  const detail=document.createElement("p");
-  detail.textContent=item.description;
+  const value=document.createElement("div");
+  value.className=amount>=0?"point-plus":"point-minus";
+  value.textContent=(amount>0?"+":"")+won(amount)+"P";
 
-  const number=document.createElement("p");
-  number.textContent="주문번호: "+
-   (orderMap[item.order_id]||"확인 불가");
+  const description=document.createElement("p");
+  description.textContent=item.description;
+
+  const order=document.createElement("p");
+  order.className="small";
+  order.textContent=item.order_id
+   ?"주문번호: "+(orderMap[item.order_id]||"확인 불가")
+   :"관리자 수동 처리";
 
   const date=document.createElement("p");
   date.className="small";
   date.textContent=new Date(item.created_at).toLocaleString("ko-KR");
 
-  box.append(title,detail,number,date);
+  box.append(value,description,order,date);
   area.appendChild(box);
  });
 }
@@ -656,13 +536,12 @@ async function loadProducts(){
  }
 
  products=data||[];
-
  applyIncomingProduct();
  renderProducts();
  renderCart();
 }
 
-/* 상품 수량 선택 */
+/* 수량 선택 */
 function changeSelected(id,delta){
  const product=products.find(p=>p.id===id);
  if(!product)return;
@@ -706,10 +585,8 @@ function addToCart(id){
  }
 
  cart[id]=current+qty;
-
  renderCart();
  renderProducts();
-
  message(product.title+" "+qty+"개를 장바구니에 담았습니다.");
 }
 
@@ -718,11 +595,11 @@ function renderProducts(){
  const area=$("products");
  area.replaceChildren();
 
- const filteredProducts=products.filter(
+ const filtered=products.filter(
   product=>getGameType(product.game)===activeGame
  );
 
- if(filteredProducts.length===0){
+ if(filtered.length===0){
   const empty=document.createElement("div");
   empty.className="empty";
   empty.textContent="등록된 상품이 없습니다.";
@@ -730,7 +607,7 @@ function renderProducts(){
   return;
  }
 
- filteredProducts.forEach(product=>{
+ filtered.forEach(product=>{
   const box=document.createElement("div");
   box.className="product";
 
@@ -743,8 +620,8 @@ function renderProducts(){
   title.textContent=product.title;
 
   const detail=document.createElement("p");
-  detail.textContent=(product.game||"")+
-   " · 4성 "+(product.stars||0)+"개 · 재고 "+stock+"개";
+  detail.textContent=(product.game||"")+" · 4성 "+
+   (product.stars||0)+"개 · 재고 "+stock+"개";
 
   const price=document.createElement("div");
   price.className="price";
@@ -791,16 +668,12 @@ function renderProducts(){
   add.disabled=qty<=0||stock<=0;
   add.onclick=()=>addToCart(product.id);
 
-  box.append(
-   title,detail,price,status,
-   counter,subtotal,inCart,add
-  );
-
+  box.append(title,detail,price,status,counter,subtotal,inCart,add);
   area.appendChild(box);
  });
 }
 
-/* 장바구니 수량 변경 */
+/* 장바구니 변경 */
 function changeCart(id,delta){
  const product=products.find(p=>p.id===id);
  if(!product)return;
@@ -828,8 +701,9 @@ function renderCart(){
  const area=$("cart");
  area.replaceChildren();
 
- const entries=Object.entries(cart)
-  .filter(([id,qty])=>Number(qty)>0);
+ const entries=Object.entries(cart).filter(
+  ([id,qty])=>Number(qty)>0
+ );
 
  let total=0;
 
@@ -933,7 +807,11 @@ async function loadOrders(){
   const detail=document.createElement("p");
   detail.textContent=won(order.price)+"P · "+order.status;
 
-  box.append(title,number,detail);
+  const date=document.createElement("p");
+  date.className="small";
+  date.textContent=new Date(order.created_at).toLocaleString("ko-KR");
+
+  box.append(title,number,detail,date);
   area.appendChild(box);
  });
 }
@@ -972,12 +850,16 @@ async function loadTopupHistory(){
   detail.textContent="입금자명: "+item.depositor_name+
    " · 상태: "+item.status;
 
-  box.append(amount,detail);
+  const date=document.createElement("p");
+  date.className="small";
+  date.textContent=new Date(item.created_at).toLocaleString("ko-KR");
+
+  box.append(amount,detail,date);
   area.appendChild(box);
  });
 }
 
-/* 페이지 새로고침 */
+/* 새로고침 */
 async function refreshPage(){
  if(refreshRunning)return;
  refreshRunning=true;
@@ -1004,8 +886,7 @@ async function refreshPage(){
    loadProfile(),
    loadProducts(),
    loadOrders(),
-   loadTopupHistory(),
-   loadPointHistory()
+   loadTopupHistory()
   ]);
 
  }finally{
@@ -1013,7 +894,7 @@ async function refreshPage(){
  }
 }
 
-/* 게임 탭 버튼 */
+/* 게임 탭 */
 $("sekaiTab").onclick=()=>selectGame("sekai");
 $("bandoriTab").onclick=()=>selectGame("bandori");
 
@@ -1069,11 +950,10 @@ $("logoutBtn").onclick=async()=>{
  currentUser=null;
 
  await refreshPage();
-
  message("로그아웃했습니다.");
 };
 
-/* 장바구니 일괄 구매 */
+/* 일괄 구매 */
 $("buyBtn").onclick=async()=>{
  const items=Object.entries(cart)
   .filter(([id,qty])=>Number(qty)>0)
@@ -1099,16 +979,8 @@ $("buyBtn").onclick=async()=>{
 
   if(error){
    if(error.message.includes("포인트가 부족합니다")){
-    const move=confirm(
-     "포인트가 부족합니다.\n포인트를 충전하시겠습니까?"
-    );
-
-    if(move){
-     $("topup").scrollIntoView({behavior:"smooth"});
-    }
-
-    message(error.message);
-    return;
+    const move=confirm("포인트가 부족합니다.\n포인트를 충전하시겠습니까?");
+    if(move)showBuyerTab("topup");
    }
 
    message("구매 실패: "+error.message);
@@ -1136,7 +1008,7 @@ $("buyBtn").onclick=async()=>{
    number.textContent="주문번호: "+item.order_number;
 
    const price=document.createElement("p");
-   price.textContent=won(item.paid_price)+"P";
+   price.textContent=won(item.paid_price??item.unit_price)+"P";
 
    box.append(title,number,price);
    area.appendChild(box);
@@ -1180,11 +1052,7 @@ $("topupBtn").onclick=async()=>{
   return;
  }
 
- if(
-  !Number.isSafeInteger(amount)||
-  amount<1000||
-  amount>2147483647
- ){
+ if(!Number.isSafeInteger(amount)||amount<1000||amount>2147483647){
   message("충전 금액은 1,000원 이상으로 입력해 주세요.");
   return;
  }
@@ -1220,10 +1088,7 @@ $("topupBtn").onclick=async()=>{
 
   await loadTopupHistory();
 
-  $("bankInfo").scrollIntoView({
-   behavior:"smooth",
-   block:"center"
-  });
+  $("bankInfo").scrollIntoView({behavior:"smooth",block:"center"});
 
  }catch(error){
   message("오류: "+error.message);
@@ -1232,30 +1097,25 @@ $("topupBtn").onclick=async()=>{
  }
 };
 
-/* 계좌번호 복사 */
+/* 계좌 복사 */
 $("copyBankBtn").onclick=copyBankNumber;
 
 /* 주문번호 복사 */
 $("copyBtn").onclick=async()=>{
  if(!latestOrderNumbers.length)return;
-
- const text=latestOrderNumbers.join("\n");
-
- try{
-  await navigator.clipboard.writeText(text);
-  message("주문번호를 모두 복사했습니다.");
- }catch{
-  message("주문번호:\n"+text);
- }
+ await copyText(latestOrderNumbers.join("\n"));
 };
 
-/* 계정 정보 페이지 */
+/* 계정 확인 */
 function goDelivery(){
  location.href="delivery.html";
 }
 
 $("deliveryBtn").onclick=goDelivery;
 $("goDeliveryBtn").onclick=goDelivery;
+
+/* 포인트 내역 새로고침 */
+$("pointRefreshBtn").onclick=loadPointHistory;
 
 /* 로그인 상태 감지 */
 db.auth.onAuthStateChange((event,session)=>{
@@ -1265,10 +1125,10 @@ db.auth.onAuthStateChange((event,session)=>{
 /* 최초 실행 */
 refreshPage();
 
-/* 충전 페이지로 바로 이동 */
+/* 충전 바로가기 */
 if(location.hash==="#topup"){
  setTimeout(()=>{
-  $("topup").scrollIntoView({behavior:"smooth"});
+  showBuyerTab("topup");
  },700);
 }
 </script>
