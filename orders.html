@@ -7,6 +7,7 @@
 <title>주문 내역 관리 | CHERRY MARKET</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="admin-common.js" defer></script>
+
 <style>
 *{box-sizing:border-box}
 body{background:#fff7fa;color:#49343e;font-family:Arial,"Noto Sans KR",sans-serif}
@@ -18,6 +19,7 @@ button{padding:11px 15px;border:0;border-radius:8px;background:#d98ba9;color:whi
 button:disabled{opacity:.5;cursor:not-allowed}
 .secondary{background:#987d88}
 .deliver{background:#56a77a}
+.points-btn{background:#e87599;font-weight:bold}
 .table-wrap{overflow-x:auto;margin-top:15px}
 table{width:100%;border-collapse:collapse;min-width:1050px}
 th,td{padding:12px 9px;border-bottom:1px solid #f0e3e9;text-align:center;font-size:13px}
@@ -27,8 +29,21 @@ th{background:#fff0f5}
 .search-help{font-size:13px;color:#987d88;line-height:1.7}
 .count{font-weight:bold;margin:15px 0}
 .status-done{color:#31945b;font-weight:bold}
+.admin-shortcuts{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}
+.admin-shortcuts a{
+  display:inline-block;
+  text-decoration:none;
+  background:#e87599;
+  color:white;
+  padding:12px 17px;
+  border-radius:9px;
+  font-size:14px;
+  font-weight:bold;
+}
+.admin-shortcuts a:hover{opacity:.85}
 </style>
 </head>
+
 <body>
 
 <div id="loginBox" class="panel hidden" style="max-width:380px;margin:60px auto">
@@ -40,8 +55,14 @@ th{background:#fff0f5}
 </div>
 
 <div id="adminArea" class="container hidden">
+
 <h1>주문 내역 관리</h1>
+
 <div id="adminNav"></div>
+
+<div class="admin-shortcuts">
+  <a href="points.html">🍒 포인트 관리</a>
+</div>
 
 <section class="panel">
 <h2>주문 검색</h2>
