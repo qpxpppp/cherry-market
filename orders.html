@@ -20,6 +20,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .secondary{background:#987d88}
 .deliver{background:#56a77a}
 .points-btn{background:#e87599;font-weight:bold}
+.bulk-btn{background:#a65d7b;font-weight:bold}
 .table-wrap{overflow-x:auto;margin-top:15px}
 table{width:100%;border-collapse:collapse;min-width:1050px}
 th,td{padding:12px 9px;border-bottom:1px solid #f0e3e9;text-align:center;font-size:13px}
@@ -41,6 +42,18 @@ th{background:#fff0f5}
   font-weight:bold;
 }
 .admin-shortcuts a:hover{opacity:.85}
+.bulk-panel{
+  background:#fff0f5;
+  border:1px solid #f0dce4;
+  border-radius:12px;
+  padding:16px;
+  margin-top:15px;
+}
+.bulk-panel p{
+  font-size:13px;
+  line-height:1.7;
+  color:#987d88;
+}
 </style>
 </head>
 
@@ -79,6 +92,18 @@ placeholder="구매자 이메일 또는 주문번호, 상품명 입력">
 <p class="search-help">
 구매자 이메일, 주문 코드 또는 상품명 일부를 입력해 검색할 수 있어.
 </p>
+
+<div class="bulk-panel">
+  <h3>🍒 일괄 전달 완료</h3>
+  <p>
+    결제 완료 상태인 주문을 모두 전달 완료 처리해.
+    각 주문의 구매 금액을 기준으로 0.5% 포인트가 자동 적립돼.
+    이미 처리된 주문은 중복 적립되지 않아.
+  </p>
+  <button id="bulkDeliverBtn" class="bulk-btn">
+    미배송 주문 전체 전달 완료
+  </button>
+</div>
 
 <div id="message"></div>
 <div class="count" id="count">주문 내역을 불러오는 중...</div>
@@ -226,12 +251,52 @@ async function deliverOrder(orderId, button) {
   await loadOrders($("searchInput").value);
 }
 
+async function bulkDeliverOrders() {
+  if(!confirm(
+    "결제 완료 상태인 모든 주문을 전달 완료 처리할까요?\n\n" +
+    "각 주문의 구매 금액에 따라 0.5% 포인트가 적립됩니다."
+  )) {
+    return;
+  }
+
+  const button = $("bulkDeliverBtn");
+  button.disabled = true;
+  button.textContent = "일괄 처리 중...";
+
+  showMessage("일괄 전달 완료 처리 중입니다.");
+
+  const {data,error} = await db.rpc("admin_bulk_deliver_orders");
+
+  button.disabled = false;
+  button.textContent = "미배송 주문 전체 전달 완료";
+
+  if(error) {
+    showMessage("일괄 처리 실패: " + error.message);
+    return;
+  }
+
+  const result = Array.isArray(data) ? data[0] : data;
+
+  const processed = Number(result?.processed_orders || 0);
+  const totalPoints = Number(result?.total_points || 0);
+
+  showMessage(
+    "일괄 전달 완료 처리 성공!\n\n" +
+    "처리된 주문: " + processed.toLocaleString("ko-KR") + "건\n" +
+    "총 적립 포인트: " + totalPoints.toLocaleString("ko-KR") + "P"
+  );
+
+  await loadOrders($("searchInput").value);
+}
+
 $("orderList").addEventListener("click", event => {
   const button = event.target.closest("button[data-order-id]");
   if(!button) return;
 
   deliverOrder(button.dataset.orderId, button);
 });
+
+$("bulkDeliverBtn").addEventListener("click", bulkDeliverOrders);
 
 function searchOrders() {
   loadOrders($("searchInput").value);
