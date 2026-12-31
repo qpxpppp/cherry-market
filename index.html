@@ -22,7 +22,6 @@ main{display:block;width:100%;max-width:780px;margin:0 auto;padding:22px 16px 40
 .access-notice{margin-top:14px;padding:13px;background:#fff0f5;border-radius:10px;color:#a7476a;font-size:12px;line-height:1.8;text-align:center;font-weight:bold}
 .kakao{display:block;margin-top:15px;padding:14px;border-radius:10px;background:#fff0b8;color:#634b20;text-decoration:none;text-align:center;font-size:13px;font-weight:bold}
 
-/* 로그인 및 회원가입 */
 .auth-section{background:#fff;border:1px solid #f1dce4;border-radius:16px;padding:20px;margin:17px 0;box-shadow:0 4px 15px rgba(180,100,130,.05)}
 .auth-title{margin:0 0 15px;color:#a7476a;font-size:16px}
 .auth-description{font-size:12px;color:#987b87;line-height:1.8;margin-bottom:15px}
@@ -51,16 +50,18 @@ main{display:block;width:100%;max-width:780px;margin:0 auto;padding:22px 16px 40
 .tabs button.active{background:#bd587c;color:white}
 #search{width:100%;padding:14px;border:1px solid #e8cbd5;border-radius:10px;font-size:14px;background:white}
 
-/* 상품 카드 */
 .product{display:block;background:white;border:1px solid #f0dce3;border-radius:13px;padding:16px;margin:12px 0}
-.game{display:inline-block;font-size:11px;color:#b04c72;background:#fff0f5;padding:5px 8px;border-radius:6px;margin-bottom:12px}
+.game{display:inline-block;font-size:11px;color:#b04c72;background:#fff0f5;padding:5px 8px;border-radius:6px;margin-bottom:10px}
 .product-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .name{font-size:15px;font-weight:bold;line-height:1.5;min-width:0;overflow-wrap:anywhere}
 .status{flex-shrink:0;font-size:11px;color:#27865d;background:#effaf4;padding:5px 9px;border-radius:20px;font-weight:bold}
 .status.sold{color:#999;background:#f2f2f2}
-.product-info-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}
+.product-meta{display:flex;flex-direction:column;gap:5px;margin-top:12px}
 .meta{font-size:12px;color:#987b87;line-height:1.6}
-.price{flex-shrink:0;font-size:17px;font-weight:bold;color:#b3436d;text-align:right}
+.stock{font-size:12px;color:#765966}
+.price-row{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:11px;border-top:1px solid #f5e8ed}
+.price-label{font-size:12px;color:#987b87}
+.price{font-size:17px;font-weight:bold;color:#b3436d;text-align:right}
 .quantity{display:flex;align-items:center;justify-content:space-between;margin-top:15px;padding-top:12px;border-top:1px solid #f5e8ed}
 .stepper{display:flex;align-items:center;gap:12px}
 .stepper button{width:36px;height:36px;border:0;border-radius:9px;background:#fff0f5;color:#b3436d;font-size:22px;font-weight:bold;cursor:pointer}
@@ -73,110 +74,107 @@ main{display:block;width:100%;max-width:780px;margin:0 auto;padding:22px 16px 40
 footer{text-align:center;padding:30px;color:#b28b9a;font-size:11px;line-height:1.8}
 
 @media(max-width:380px){
- .logo{font-size:29px}
- .section,.auth-section{padding:16px}
- .tabs button{font-size:11px}
- .product{padding:13px}
- .name{font-size:14px}
- .price{font-size:16px}
+.logo{font-size:29px}
+.section,.auth-section{padding:16px}
+.tabs button{font-size:11px}
+.product{padding:13px}
+.name{font-size:14px}
+.price{font-size:16px}
 }
 </style>
 </head>
 
 <body>
-
 <header>
- <div class="logo">🍒 CHERRY MARKET</div>
- <div class="subtitle">YOUR LITTLE GAME ACCOUNT MARKET</div>
- <p class="hero-text">
-  사이트에 등록되지 않은 돌계 및 기존처럼 카카오톡을 통한 구매 문의도 가능합니다.<br>
-  편하신 방법으로 문의해 주시면 친절하게 안내해 드리겠습니다. 💗
- </p>
+<div class="logo">🍒 CHERRY MARKET</div>
+<div class="subtitle">YOUR LITTLE GAME ACCOUNT MARKET</div>
+<p class="hero-text">
+사이트에 등록되지 않은 돌계 및 기존처럼 카카오톡을 통한 구매 문의도 가능합니다.<br>
+편하신 방법으로 문의해 주시면 친절하게 안내해 드리겠습니다. 💗
+</p>
 </header>
 
 <main>
-
 <section class="section">
- <h3 class="section-title">💌 회원가입 안내</h3>
- <p class="signup-text">
-  회원가입 과정에서 어려움이 있으신가요?<br>
-  아래 카카오톡 오픈채팅으로 문의해 주세요.<br>
-  가입 관련 문의를 남겨 주시면 확인 후 회원가입을 도와드리겠습니다. 💗
- </p>
- <a class="kakao" href="https://open.kakao.com/o/sN5hxP3i" target="_blank" rel="noopener noreferrer">
-  💬 CHERRY MARKET 가입 문의하기
- </a>
- <div class="access-notice">
-  🔒 해당 페이지는 회원가입 후 포인트 충전을 완료하신 분들에 한해 이용하실 수 있습니다.
- </div>
+<h3 class="section-title">💌 회원가입 안내</h3>
+<p class="signup-text">
+회원가입 과정에서 어려움이 있으신가요?<br>
+아래 카카오톡 오픈채팅으로 문의해 주세요.<br>
+가입 관련 문의를 남겨 주시면 확인 후 회원가입을 도와드리겠습니다. 💗
+</p>
+<a class="kakao" href="https://open.kakao.com/o/sN5hxP3i" target="_blank" rel="noopener noreferrer">
+💬 CHERRY MARKET 가입 문의하기
+</a>
+<div class="access-notice">
+🔒 해당 페이지는 회원가입 후 포인트 충전을 완료하신 분들에 한해 이용하실 수 있습니다.
+</div>
 </section>
 
 <section class="auth-section">
- <h3 class="auth-title">🔐 로그인 및 회원가입</h3>
- <div id="authForm">
-  <p class="auth-description">
-   이메일과 비밀번호를 입력해 주세요.<br>
-   처음 방문하셨다면 회원가입을 진행해 주세요.
-  </p>
-  <input class="auth-input" id="authEmail" type="email" placeholder="이메일 주소" autocomplete="email">
-  <input class="auth-input" id="authPassword" type="password" placeholder="비밀번호 (6자 이상)" autocomplete="current-password">
-  <div class="auth-buttons">
-   <button type="button" class="auth-button" id="loginBtn">로그인</button>
-   <button type="button" class="auth-button secondary" id="signupBtn">회원가입</button>
-  </div>
-  <div class="auth-message" id="authMessage"></div>
- </div>
+<h3 class="auth-title">🔐 로그인 및 회원가입</h3>
+<div id="authForm">
+<p class="auth-description">
+이메일과 비밀번호를 입력해 주세요.<br>
+처음 방문하셨다면 회원가입을 진행해 주세요.
+</p>
+<input class="auth-input" id="authEmail" type="email" placeholder="이메일 주소" autocomplete="email">
+<input class="auth-input" id="authPassword" type="password" placeholder="비밀번호 (6자 이상)" autocomplete="current-password">
+<div class="auth-buttons">
+<button type="button" class="auth-button" id="loginBtn">로그인</button>
+<button type="button" class="auth-button secondary" id="signupBtn">회원가입</button>
+</div>
+<div class="auth-message" id="authMessage"></div>
+</div>
 
- <div id="loggedInBox" style="display:none">
-  <div class="auth-user">
-   <strong>🍒 로그인되었습니다!</strong><br>
-   로그인 계정: <span id="loggedInEmail"></span><br>
-   CHERRY MARKET을 이용해 주셔서 감사합니다. 💗
-  </div>
-  <button type="button" class="logout-button" id="logoutBtn">로그아웃</button>
- </div>
+<div id="loggedInBox" style="display:none">
+<div class="auth-user">
+<strong>🍒 로그인되었습니다!</strong><br>
+로그인 계정: <span id="loggedInEmail"></span><br>
+CHERRY MARKET을 이용해 주셔서 감사합니다. 💗
+</div>
+<button type="button" class="logout-button" id="logoutBtn">로그아웃</button>
+</div>
 </section>
 
 <section class="section">
- <button type="button" class="notice-toggle" id="noticeToggle" aria-expanded="false" aria-controls="noticeContent">
-  <span>⚠️ 주의사항 및 충전 안내 확인하기</span>
-  <span id="noticeArrow">＋</span>
- </button>
+<button type="button" class="notice-toggle" id="noticeToggle" aria-expanded="false" aria-controls="noticeContent">
+<span>⚠️ 주의사항 및 충전 안내 확인하기</span>
+<span id="noticeArrow">＋</span>
+</button>
 
- <div class="notice-content" id="noticeContent">
-  <div class="notice-group">
-   <h4>📌 구매 및 계정 관련 주의사항</h4>
-   <p><strong>01. 교환 및 환불</strong><br>단순 변심으로 인한 교환 및 환불은 불가능합니다.</p>
-   <p><strong>02. 앱 내 오류</strong><br>매크로를 이용해 생산하는 계정으로, 앱 내 오류가 발생하더라도 해결이 어려울 수 있습니다.</p>
-   <p><strong>03. 계정 인계 오류</strong><br>계정 인계 오류 발생 시 기본적으로 작업장에 문의하고 있습니다. 작업장 측 과실이 확인된 경우에만 해결이 가능합니다.</p>
-  </div>
-  <div class="notice-group">
-   <h4>💳 포인트 충전 관련 안내</h4>
-   <p><strong>01. 정확한 입금 정보</strong><br>빠른 충전을 위해 정확한 금액과 정확한 입금자명을 기재해 주세요.</p>
-   <p><strong>02. 충전 문의</strong><br>충전 관련 문의 시 입금자명, 입금 금액, 입금 시간을 반드시 기재해 주세요.</p>
-   <p><strong>03. 잔액 환불</strong><br>충전 후 남은 잔액은 환불이 불가능합니다.</p>
-  </div>
- </div>
+<div class="notice-content" id="noticeContent">
+<div class="notice-group">
+<h4>📌 구매 및 계정 관련 주의사항</h4>
+<p><strong>01. 교환 및 환불</strong><br>단순 변심으로 인한 교환 및 환불은 불가능합니다.</p>
+<p><strong>02. 앱 내 오류</strong><br>매크로를 이용해 생산하는 계정으로, 앱 내 오류가 발생하더라도 해결이 어려울 수 있습니다.</p>
+<p><strong>03. 계정 인계 오류</strong><br>계정 인계 오류 발생 시 기본적으로 작업장에 문의하고 있습니다. 작업장 측 과실이 확인된 경우에만 해결이 가능합니다.</p>
+</div>
+<div class="notice-group">
+<h4>💳 포인트 충전 관련 안내</h4>
+<p><strong>01. 정확한 입금 정보</strong><br>빠른 충전을 위해 정확한 금액과 정확한 입금자명을 기재해 주세요.</p>
+<p><strong>02. 충전 문의</strong><br>충전 관련 문의 시 입금자명, 입금 금액, 입금 시간을 반드시 기재해 주세요.</p>
+<p><strong>03. 잔액 환불</strong><br>충전 후 남은 잔액은 환불이 불가능합니다.</p>
+</div>
+</div>
 </section>
 
 <section id="products-section">
- <h3>🛍️ 상품 목록</h3>
- <div class="tabs">
-  <button type="button" class="active" data-game="전체">전체</button>
-  <button type="button" data-game="프로젝트 세카이">프로젝트 세카이</button>
-  <button type="button" data-game="뱅드림">뱅드림</button>
- </div>
- <input id="search" placeholder="상품명을 검색해 보세요.">
- <p id="count" class="meta">상품을 불러오는 중...</p>
- <div id="products"><div class="empty">상품을 불러오는 중...</div></div>
+<h3>🛍️ 상품 목록</h3>
+<div class="tabs">
+<button type="button" class="active" data-game="전체">전체</button>
+<button type="button" data-game="프로젝트 세카이">프로젝트 세카이</button>
+<button type="button" data-game="뱅드림">뱅드림</button>
+</div>
+<input id="search" placeholder="상품명을 검색해 보세요.">
+<p id="count" class="meta">상품을 불러오는 중...</p>
+<div id="products"><div class="empty">상품을 불러오는 중...</div></div>
 </section>
-
 </main>
 
 <footer>
- CHERRY MARKET © 2026<br>
- PROJECT SEKAI · BANG DREAM<br>
- Thank you for visiting 🍒
+CHERRY MARKET © 2026<br>
+PROJECT SEKAI · BANG DREAM<br>
+Thank you for visiting 🍒
 </footer>
 
 <script>
@@ -193,266 +191,274 @@ let quantities={};
 const money=n=>Number(n||0).toLocaleString("ko-KR");
 
 function esc(v){
- return String(v??"").replace(/[&<>"']/g,c=>({
-  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
- }[c]));
+return String(v??"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
 }
 
 function getGameType(game){
- const value=String(game||"").toLowerCase();
+const value=String(game||"").toLowerCase();
 
- if(value.includes("뱅드림")||value.includes("bang dream")||
- value.includes("bandori")||value.includes("걸즈밴드")||
- value.includes("걸즈 밴드")) return "뱅드림";
+if(value.includes("뱅드림")||value.includes("bang dream")||
+value.includes("bandori")||value.includes("걸즈밴드")||
+value.includes("걸즈 밴드"))return "뱅드림";
 
- if(value.includes("프로젝트 세카이")||value.includes("project sekai")||
- value.includes("プロセカ")||value.includes("프세카")) return "프로젝트 세카이";
+if(value.includes("프로젝트 세카이")||value.includes("project sekai")||
+value.includes("プロセカ")||value.includes("프세카"))return "프로젝트 세카이";
 
- return value;
+return value;
 }
 
 function showAuth(user){
- if(user){
-  $("authForm").style.display="none";
-  $("loggedInBox").style.display="block";
-  $("loggedInEmail").textContent=user.email||"";
- }else{
-  $("authForm").style.display="block";
-  $("loggedInBox").style.display="none";
-  $("loggedInEmail").textContent="";
- }
+if(user){
+$("authForm").style.display="none";
+$("loggedInBox").style.display="block";
+$("loggedInEmail").textContent=user.email||"";
+}else{
+$("authForm").style.display="block";
+$("loggedInBox").style.display="none";
+$("loggedInEmail").textContent="";
+}
 }
 
 $("loginBtn").addEventListener("click",async()=>{
- const email=$("authEmail").value.trim();
- const password=$("authPassword").value;
- const message=$("authMessage");
+const email=$("authEmail").value.trim();
+const password=$("authPassword").value;
+const message=$("authMessage");
 
- if(!email||!password){
-  message.textContent="이메일과 비밀번호를 모두 입력해 주세요.";
-  return;
- }
+if(!email||!password){
+message.textContent="이메일과 비밀번호를 모두 입력해 주세요.";
+return;
+}
 
- $("loginBtn").disabled=true;
- message.textContent="로그인 중입니다...";
+$("loginBtn").disabled=true;
+message.textContent="로그인 중입니다...";
 
- const {data,error}=await db.auth.signInWithPassword({email,password});
+const {data,error}=await db.auth.signInWithPassword({email,password});
+$("loginBtn").disabled=false;
 
- $("loginBtn").disabled=false;
+if(error){
+message.textContent="로그인에 실패했습니다.\n"+error.message;
+return;
+}
 
- if(error){
-  message.textContent="로그인에 실패했습니다.\n"+error.message;
-  return;
- }
-
- message.textContent="";
- showAuth(data.user);
- alert("로그인되었습니다. 🍒");
+message.textContent="";
+showAuth(data.user);
+alert("로그인되었습니다. 🍒");
 });
 
 $("signupBtn").addEventListener("click",async()=>{
- const email=$("authEmail").value.trim();
- const password=$("authPassword").value;
- const message=$("authMessage");
+const email=$("authEmail").value.trim();
+const password=$("authPassword").value;
+const message=$("authMessage");
 
- if(!email||!password){
-  message.textContent="이메일과 비밀번호를 모두 입력해 주세요.";
-  return;
- }
+if(!email||!password){
+message.textContent="이메일과 비밀번호를 모두 입력해 주세요.";
+return;
+}
 
- if(password.length<6){
-  message.textContent="비밀번호는 6자 이상 입력해 주세요.";
-  return;
- }
+if(password.length<6){
+message.textContent="비밀번호는 6자 이상 입력해 주세요.";
+return;
+}
 
- $("signupBtn").disabled=true;
- message.textContent="회원가입을 진행하고 있습니다...";
+$("signupBtn").disabled=true;
+message.textContent="회원가입을 진행하고 있습니다...";
 
- const {data,error}=await db.auth.signUp({
-  email,
-  password,
-  options:{
-   emailRedirectTo:"https://qpxpppp.github.io/cherry-market/"
-  }
- });
+const {data,error}=await db.auth.signUp({
+email,
+password,
+options:{
+emailRedirectTo:"https://qpxpppp.github.io/cherry-market/"
+}
+});
 
- $("signupBtn").disabled=false;
+$("signupBtn").disabled=false;
 
- if(error){
-  message.textContent="회원가입에 실패했습니다.\n"+error.message;
-  return;
- }
+if(error){
+message.textContent="회원가입에 실패했습니다.\n"+error.message;
+return;
+}
 
- if(data.session){
-  message.textContent="";
-  showAuth(data.user);
-  alert("회원가입 및 로그인이 완료되었습니다. 🍒");
- }else{
-  message.textContent="인증 메일을 발송했습니다.\n이메일을 확인하고 인증 링크를 눌러 주세요.";
- }
+if(data.session){
+message.textContent="";
+showAuth(data.user);
+alert("회원가입 및 로그인이 완료되었습니다. 🍒");
+}else{
+message.textContent="인증 메일을 발송했습니다.\n이메일을 확인하고 인증 링크를 눌러 주세요.";
+}
 });
 
 $("logoutBtn").addEventListener("click",async()=>{
- const {error}=await db.auth.signOut();
+const {error}=await db.auth.signOut();
 
- if(error){
-  alert("로그아웃에 실패했습니다: "+error.message);
-  return;
- }
+if(error){
+alert("로그아웃에 실패했습니다: "+error.message);
+return;
+}
 
- showAuth(null);
- alert("로그아웃되었습니다.");
+showAuth(null);
+alert("로그아웃되었습니다.");
 });
 
 async function checkLogin(){
- const {data,error}=await db.auth.getSession();
-
- if(error){
-  console.error("로그인 상태 확인 오류:",error);
-  return;
- }
-
- showAuth(data.session?.user||null);
+const {data,error}=await db.auth.getSession();
+if(error){
+console.error("로그인 상태 확인 오류:",error);
+return;
+}
+showAuth(data.session?.user||null);
 }
 
 db.auth.onAuthStateChange((event,session)=>{
- showAuth(session?.user||null);
+showAuth(session?.user||null);
 });
 
 $("noticeToggle").addEventListener("click",function(){
- const content=$("noticeContent");
- const opened=content.style.display!=="block";
- content.style.display=opened?"block":"none";
- this.setAttribute("aria-expanded",String(opened));
- $("noticeArrow").textContent=opened?"－":"＋";
+const content=$("noticeContent");
+const opened=content.style.display!=="block";
+content.style.display=opened?"block":"none";
+this.setAttribute("aria-expanded",String(opened));
+$("noticeArrow").textContent=opened?"－":"＋";
 });
+
+function getStarText(p){
+const gameType=getGameType(p.game);
+const label=gameType==="뱅드림"?"5성":"4성";
+
+const min=Number(p.stars_min??p.stars??0);
+const max=Number(p.stars_max??p.stars??0);
+
+const count=min===max?`${min}개`:`${min}~${max}개`;
+return `${label} ${count}`;
+}
 
 // 상품 출력
 function render(){
- const keyword=$("search").value.trim().toLowerCase();
+const keyword=$("search").value.trim().toLowerCase();
 
- const list=products.filter(p=>{
-  const gameMatch=selectedGame==="전체"||
-   getGameType(p.game)===getGameType(selectedGame);
-  const nameMatch=String(p.title||"").toLowerCase().includes(keyword);
-  return gameMatch&&nameMatch;
- });
+const list=products.filter(p=>{
+const gameMatch=selectedGame==="전체"||
+getGameType(p.game)===getGameType(selectedGame);
+const nameMatch=String(p.title||"").toLowerCase().includes(keyword);
+return gameMatch&&nameMatch;
+});
 
- $("count").textContent="총 "+list.length+"개 상품";
+$("count").textContent="총 "+list.length+"개 상품";
 
- if(!list.length){
-  $("products").innerHTML='<div class="empty">등록된 상품이 없습니다.</div>';
-  return;
- }
+if(!list.length){
+$("products").innerHTML='<div class="empty">등록된 상품이 없습니다.</div>';
+return;
+}
 
- $("products").innerHTML=list.map(p=>{
-  const stock=Math.max(0,Number(p.stock)||0);
-  const qty=quantities[p.id]||0;
-  const sold=stock===0;
-  const total=Number(p.price)*qty;
-  const gameType=getGameType(p.game);
+$("products").innerHTML=list.map(p=>{
+const stock=Math.max(0,Number(p.stock)||0);
+const qty=quantities[p.id]||0;
+const sold=stock===0;
+const total=Number(p.price)*qty;
 
-  const starLabel=gameType==="뱅드림"?"5성":"4성";
-  const starCount=Number(p.stars)||0;
+return `
+<article class="product">
+<span class="game">${esc(p.game||"GAME")}</span>
 
-  return `
-  <article class="product">
-   <span class="game">${esc(p.game||"GAME")}</span>
+<div class="product-head">
+<div class="name">${esc(p.title)}</div>
+<span class="status ${sold?"sold":""}">${sold?"품절":"판매 중"}</span>
+</div>
 
-   <div class="product-head">
-    <div class="name">${esc(p.title)}</div>
-    <span class="status ${sold?"sold":""}">${sold?"품절":"판매 중"}</span>
-   </div>
+<div class="product-meta">
+<div class="meta">${esc(getStarText(p))}</div>
+<div class="stock">재고 ${stock}개</div>
+</div>
 
-   <div class="product-info-row">
-    <div class="meta">${starLabel} ${starCount}개 · 재고 ${stock}개</div>
-    <div class="price">${money(p.price)}원</div>
-   </div>
+<div class="price-row">
+<span class="price-label">판매 가격</span>
+<div class="price">${money(p.price)} P</div>
+</div>
 
-   <div class="quantity">
-    <strong>구매 수량</strong>
-    <div class="stepper">
-     <button type="button" data-id="${p.id}" data-delta="-1" ${qty<=0?"disabled":""}>−</button>
-     <span class="qty">${qty}</span>
-     <button type="button" data-id="${p.id}" data-delta="1" ${sold||qty>=Math.min(stock,10)?"disabled":""}>+</button>
-    </div>
-   </div>
+<div class="quantity">
+<strong>구매 수량</strong>
+<div class="stepper">
+<button type="button" data-id="${esc(p.id)}" data-delta="-1" ${qty<=0?"disabled":""}>−</button>
+<span class="qty">${qty}</span>
+<button type="button" data-id="${esc(p.id)}" data-delta="1" ${sold||qty>=Math.min(stock,10)?"disabled":""}>+</button>
+</div>
+</div>
 
-   <div class="subtotal">선택 금액 ${money(total)}원</div>
-   <button type="button" class="buy" data-buy="${p.id}" ${qty<=0||sold?"disabled":""}>
-    ${sold?"품절":"선택 상품 구매하기"}
-   </button>
-  </article>`;
- }).join("");
+<div class="subtotal">선택 금액 ${money(total)} P</div>
+<button type="button" class="buy" data-buy="${esc(p.id)}" ${qty<=0||sold?"disabled":""}>
+${sold?"품절":"선택 상품 구매하기"}
+</button>
+</article>`;
+}).join("");
 }
 
 function changeQty(id,delta){
- const p=products.find(x=>x.id===id);
- if(!p)return;
+const p=products.find(x=>x.id===id);
+if(!p)return;
 
- const next=(quantities[id]||0)+delta;
- if(next<0||next>Math.min(Number(p.stock),10))return;
+const next=(quantities[id]||0)+delta;
+if(next<0||next>Math.min(Number(p.stock),10))return;
 
- quantities[id]=next;
- render();
+quantities[id]=next;
+render();
 }
 
 $("products").addEventListener("click",function(e){
- const step=e.target.closest("button[data-id]");
+const step=e.target.closest("button[data-id]");
 
- if(step){
-  changeQty(step.dataset.id,Number(step.dataset.delta));
-  return;
- }
+if(step){
+changeQty(step.dataset.id,Number(step.dataset.delta));
+return;
+}
 
- const buy=e.target.closest("button[data-buy]");
+const buy=e.target.closest("button[data-buy]");
 
- if(buy){
-  const id=buy.dataset.buy;
-  const qty=quantities[id]||0;
+if(buy){
+const id=buy.dataset.buy;
+const qty=quantities[id]||0;
 
-  if(qty>0){
-   location.href="order.html?product="+encodeURIComponent(id)+"&qty="+qty;
-  }
- }
+if(qty>0){
+location.href="order.html?product="+encodeURIComponent(id)+"&qty="+qty;
+}
+}
 });
 
 document.querySelectorAll(".tabs button").forEach(btn=>{
- btn.addEventListener("click",()=>{
-  selectedGame=btn.dataset.game;
-  document.querySelectorAll(".tabs button").forEach(b=>b.classList.remove("active"));
-  btn.classList.add("active");
-  render();
- });
+btn.addEventListener("click",()=>{
+selectedGame=btn.dataset.game;
+document.querySelectorAll(".tabs button").forEach(b=>b.classList.remove("active"));
+btn.classList.add("active");
+render();
+});
 });
 
 $("search").addEventListener("input",render);
 
 async function loadProducts(){
- try{
-  const {data,error}=await db
-   .from("products")
-   .select("id,game,title,stars,price,stock,created_at")
-   .order("created_at",{ascending:false});
+try{
+const {data,error}=await db
+.from("products")
+.select("id,game,title,stars,stars_min,stars_max,price,stock,created_at")
+.order("created_at",{ascending:false});
 
-  if(error)throw error;
+if(error)throw error;
 
-  products=data||[];
-  render();
+products=data||[];
+render();
 
- }catch(error){
-  console.error("상품 조회 오류:",error);
-  $("count").textContent="상품 조회 실패";
-  $("products").innerHTML=
-   '<div class="empty">상품을 불러오지 못했습니다.<br>'+
-   esc(error.message||"연결 오류")+
-   '<br>잠시 후 새로고침해 주세요.</div>';
- }
+}catch(error){
+console.error("상품 조회 오류:",error);
+$("count").textContent="상품 조회 실패";
+$("products").innerHTML=
+'<div class="empty">상품을 불러오지 못했습니다.<br>'+
+esc(error.message||"연결 오류")+
+'<br>잠시 후 새로고침해 주세요.</div>';
+}
 }
 
 checkLogin();
 loadProducts();
 </script>
-
 </body>
 </html>
