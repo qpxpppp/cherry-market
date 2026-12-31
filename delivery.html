@@ -40,17 +40,6 @@ button.secondary{background:#f5e4eb;color:#75495b}
 <button id="logoutBtn" type="button" class="secondary">로그아웃</button>
 
 <section class="panel">
-<h3>비밀번호 변경</h3>
-<p style="font-size:13px;color:#987d88;line-height:1.6">
-CHERRY MARKET 로그인 비밀번호를 변경할 수 있어요.
-새 비밀번호는 6자리 이상 입력해 주세요.
-</p>
-<input id="newPassword" type="password" placeholder="새 비밀번호">
-<input id="confirmPassword" type="password" placeholder="새 비밀번호 확인">
-<button id="changePasswordBtn">비밀번호 변경</button>
-</section>
-
-<section class="panel">
 <h3>구매 계정 확인</h3>
 <input id="orderNumber" placeholder="주문번호 입력 (예: CM-XXXXXXXXXXXX)">
 <button id="checkBtn">계정 정보 확인</button>
@@ -139,47 +128,6 @@ $("signupBtn").onclick=async()=>{
   if(error)return showMessage(error.message);
 
   showMessage("회원가입 요청 완료! 이메일 인증이 필요할 수 있어요.");
-};
-
-$("changePasswordBtn").onclick=async()=>{
-  const newPassword=$("newPassword").value;
-  const confirmPassword=$("confirmPassword").value;
-
-  if(!newPassword||!confirmPassword){
-    return showMessage("새 비밀번호를 모두 입력해 주세요.");
-  }
-
-  if(newPassword.length<6){
-    return showMessage("비밀번호는 6자리 이상 입력해 주세요.");
-  }
-
-  if(newPassword!==confirmPassword){
-    return showMessage("새 비밀번호가 서로 일치하지 않습니다.");
-  }
-
-  if(!confirm("비밀번호를 변경할까요?"))return;
-
-  $("changePasswordBtn").disabled=true;
-  $("changePasswordBtn").textContent="변경 중...";
-
-  try{
-    const {error}=await db.auth.updateUser({
-      password:newPassword
-    });
-
-    if(error){
-      showMessage("비밀번호 변경 실패: "+error.message);
-    }else{
-      $("newPassword").value="";
-      $("confirmPassword").value="";
-      showMessage("비밀번호가 성공적으로 변경되었습니다!");
-    }
-  }catch(error){
-    showMessage("오류가 발생했습니다: "+error.message);
-  }finally{
-    $("changePasswordBtn").disabled=false;
-    $("changePasswordBtn").textContent="비밀번호 변경";
-  }
 };
 
 $("logoutBtn").onclick=async()=>{
