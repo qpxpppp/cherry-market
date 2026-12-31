@@ -7,26 +7,109 @@
 <title>재고 목록 | CHERRY MARKET</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="admin-common.js" defer></script>
+
 <style>
-body{background:#fff7fa;color:#49343e;font-family:Arial,"Noto Sans KR",sans-serif}
-.container{max-width:1100px;margin:25px auto}
-.panel{background:white;padding:20px;margin:18px 0;border:1px solid #f0dce4;border-radius:14px}
+*{box-sizing:border-box}
+body{
+  background:#fff7fa;
+  color:#49343e;
+  font-family:Arial,"Noto Sans KR",sans-serif;
+}
+.container{max-width:1100px;margin:25px auto;padding:0 12px}
+.panel{
+  background:white;
+  padding:20px;
+  margin:18px 0;
+  border:1px solid #f0dce4;
+  border-radius:14px;
+}
 h1{color:#a65d7b}
-select,input{padding:10px;border:1px solid #ead2dc;border-radius:9px;margin:5px}
-button{padding:10px 14px;border:0;border-radius:8px;background:#d98ba9;color:white;cursor:pointer;margin:3px}
-button:disabled{opacity:.5}
+button{
+  padding:10px 14px;
+  border:0;
+  border-radius:8px;
+  background:#d98ba9;
+  color:white;
+  cursor:pointer;
+  margin:3px;
+}
+button:disabled{opacity:.5;cursor:not-allowed}
 .danger{background:#d66b78}
 .secondary{background:#987d88}
 .table-wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:800px}
-th,td{padding:11px 8px;border-bottom:1px solid #f0e3e9;text-align:center;font-size:13px}
+table{
+  width:100%;
+  border-collapse:collapse;
+  min-width:800px;
+}
+th,td{
+  padding:11px 8px;
+  border-bottom:1px solid #f0e3e9;
+  text-align:center;
+  font-size:13px;
+}
 th{background:#fff0f5}
+input,select{
+  padding:10px;
+  border:1px solid #ead2dc;
+  border-radius:9px;
+  margin:5px;
+}
 .available{color:#16834a;font-weight:bold}
 .sold{color:#c35b68;font-weight:bold}
-#message{margin:12px 0;font-size:14px}
-.summary{line-height:1.9}
+#message{margin:12px 0;font-size:14px;white-space:pre-wrap}
+.summary{line-height:1.9;margin:12px 0}
+.product-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
+  gap:12px;
+  margin-top:15px;
+}
+.product-card{
+  background:#fffafd;
+  border:1px solid #efd9e3;
+  border-radius:12px;
+  padding:16px;
+  text-align:left;
+  cursor:pointer;
+  color:#49343e;
+  transition:.15s;
+}
+.product-card:hover{border-color:#d98ba9;background:#fff0f5}
+.product-card.active{
+  border:2px solid #d98ba9;
+  background:#fff0f5;
+}
+.product-name{font-weight:bold;font-size:15px;margin-bottom:8px}
+.product-game{font-size:12px;color:#987d88;margin-bottom:10px}
+.product-count{font-size:13px;line-height:1.8}
+.product-count strong{color:#a65d7b}
+.top-actions{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.section-title{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:8px;
+}
+.back-btn{background:#987d88}
+.empty{
+  padding:25px;
+  text-align:center;
+  color:#987d88;
+  background:#fffafd;
+  border-radius:10px;
+  margin-top:12px;
+}
+@media(max-width:550px){
+  .panel{padding:14px}
+  .product-grid{grid-template-columns:1fr 1fr;gap:8px}
+  .product-card{padding:12px}
+  .product-name{font-size:13px}
+}
 </style>
 </head>
+
 <body>
 
 <div id="loginBox" class="panel hidden" style="max-width:380px;margin:60px auto">
@@ -38,29 +121,46 @@ th{background:#fff0f5}
 </div>
 
 <div id="adminArea" class="container hidden">
+
 <h1>재고 목록</h1>
 <div id="adminNav"></div>
 
 <section class="panel">
-<h2>재고 관리</h2>
+<h2>상품별 재고 관리</h2>
 
-<select id="gameFilter">
-<option value="">전체 게임</option>
-<option value="프로젝트 세카이">프로젝트 세카이</option>
-<option value="뱅드림">뱅드림</option>
-</select>
-
-<select id="statusFilter">
-<option value="">전체 상태</option>
-<option value="available">판매 가능</option>
-<option value="sold">판매 완료</option>
-</select>
-
+<div class="top-actions">
+<button id="allProductsBtn" class="secondary">전체 상품 보기</button>
 <button id="reloadBtn" class="secondary">새로고침</button>
 <button id="syncBtn">상품 재고 동기화</button>
+</div>
 
 <div class="summary" id="summary"></div>
 <div id="message"></div>
+
+<h3>등록된 상품</h3>
+<div id="productGrid" class="product-grid">
+<div class="empty">상품 목록을 불러오는 중...</div>
+</div>
+</section>
+
+<section class="panel" id="inventoryPanel">
+<div class="section-title">
+  <div>
+    <h2 id="inventoryTitle">전체 재고</h2>
+    <div id="inventorySummary" class="summary"></div>
+  </div>
+  <button id="backBtn" class="back-btn" style="display:none">
+    상품 목록으로
+  </button>
+</div>
+
+<div style="margin:10px 0">
+<select id="statusFilter">
+  <option value="">전체 상태</option>
+  <option value="available">판매 가능</option>
+  <option value="sold">판매 완료</option>
+</select>
+</div>
 
 <div style="margin:12px 0">
   <button id="selectAllBtn" class="secondary">전체 선택</button>
@@ -88,15 +188,22 @@ th{background:#fff0f5}
 </table>
 </div>
 </section>
+
 </div>
 
 <script>
 const $ = id => document.getElementById(id);
+
 let inventoryCache = [];
+let selectedProductId = null;
 
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g,c=>({
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
   })[c]);
 }
 
@@ -108,12 +215,10 @@ async function loadInventory() {
   $("inventoryList").innerHTML =
     '<tr><td colspan="8">불러오는 중...</td></tr>';
 
-  let query = db
+  const {data,error} = await db
     .from("account_inventory")
     .select("id,product_id,login_id,login_password,status,created_at,products(title,game)")
     .order("created_at",{ascending:false});
-
-  const {data,error} = await query;
 
   if(error) {
     showMessage("재고 조회 실패: "+error.message);
@@ -123,26 +228,91 @@ async function loadInventory() {
   }
 
   inventoryCache = data || [];
+
+  renderProductCards();
   renderInventory();
 }
 
-function renderInventory() {
-  const game = $("gameFilter").value;
-  const status = $("statusFilter").value;
+function getProductGroups() {
+  const groups = new Map();
 
-  const filtered = inventoryCache.filter(item => {
-    const gameMatch = !game || item.products?.game === game;
-    const statusMatch = !status || item.status === status;
-    return gameMatch && statusMatch;
+  inventoryCache.forEach(item=>{
+    const id = item.product_id;
+    if(!groups.has(id)){
+      groups.set(id,{
+        id,
+        title:item.products?.title || "상품명 없음",
+        game:item.products?.game || "게임 미지정",
+        items:[]
+      });
+    }
+    groups.get(id).items.push(item);
   });
 
-  const available = inventoryCache.filter(x=>x.status==="available").length;
-  const sold = inventoryCache.filter(x=>x.status==="sold").length;
+  return [...groups.values()].sort((a,b)=>
+    a.title.localeCompare(b.title,"ko")
+  );
+}
 
-  $("summary").textContent =
-    `전체 ${inventoryCache.length}개 / 판매 가능 ${available}개 / 판매 완료 ${sold}개`;
+function renderProductCards() {
+  const groups = getProductGroups();
 
-  if(!filtered.length) {
+  if(!groups.length){
+    $("productGrid").innerHTML =
+      '<div class="empty">등록된 재고가 없습니다.</div>';
+    return;
+  }
+
+  $("productGrid").innerHTML = groups.map(product=>{
+    const available = product.items.filter(x=>x.status==="available").length;
+    const sold = product.items.filter(x=>x.status==="sold").length;
+    const active = selectedProductId===product.id ? "active" : "";
+
+    return `
+      <button class="product-card ${active}"
+        data-product-id="${escapeHTML(product.id)}">
+        <div class="product-name">${escapeHTML(product.title)}</div>
+        <div class="product-game">${escapeHTML(product.game)}</div>
+        <div class="product-count">
+          판매 가능 <strong>${available}개</strong><br>
+          판매 완료 ${sold}개<br>
+          전체 ${product.items.length}개
+        </div>
+      </button>
+    `;
+  }).join("");
+}
+
+function renderInventory() {
+  const status = $("statusFilter").value;
+
+  let filtered = inventoryCache;
+
+  if(selectedProductId){
+    filtered = filtered.filter(item=>
+      item.product_id===selectedProductId
+    );
+  }
+
+  if(status){
+    filtered = filtered.filter(item=>item.status===status);
+  }
+
+  const available = filtered.filter(x=>x.status==="available").length;
+  const sold = filtered.filter(x=>x.status==="sold").length;
+
+  const selectedProduct = getProductGroups()
+    .find(x=>x.id===selectedProductId);
+
+  $("inventoryTitle").textContent =
+    selectedProduct ? selectedProduct.title : "전체 재고";
+
+  $("inventorySummary").textContent =
+    `표시 ${filtered.length}개 / 판매 가능 ${available}개 / 판매 완료 ${sold}개`;
+
+  $("backBtn").style.display = selectedProductId ? "inline-block" : "none";
+
+  if(!filtered.length){
     $("inventoryList").innerHTML =
       '<tr><td colspan="8">조회된 재고가 없습니다.</td></tr>';
     return;
@@ -152,7 +322,8 @@ function renderInventory() {
     <tr>
       <td>
         <input type="checkbox" class="inventoryCheck"
-          value="${item.id}" ${item.status==="sold"?"disabled":""}>
+          value="${escapeHTML(item.id)}"
+          ${item.status==="sold"?"disabled":""}>
       </td>
       <td>${escapeHTML(item.products?.game)}</td>
       <td>${escapeHTML(item.products?.title)}</td>
@@ -164,12 +335,39 @@ function renderInventory() {
       <td>${new Date(item.created_at).toLocaleString("ko-KR")}</td>
       <td>
         ${item.status==="available"
-          ? `<button class="danger" onclick="deleteOne('${item.id}')">삭제</button>`
+          ? `<button class="danger" data-delete-id="${escapeHTML(item.id)}">삭제</button>`
           : "-"}
       </td>
     </tr>
   `).join("");
 }
+
+$("productGrid").addEventListener("click",event=>{
+  const card = event.target.closest("[data-product-id]");
+  if(!card) return;
+
+  selectedProductId = card.dataset.productId;
+  $("statusFilter").value = "";
+
+  renderProductCards();
+  renderInventory();
+
+  $("inventoryPanel").scrollIntoView({behavior:"smooth"});
+});
+
+$("allProductsBtn").addEventListener("click",()=>{
+  selectedProductId = null;
+  $("statusFilter").value = "";
+  renderProductCards();
+  renderInventory();
+});
+
+$("backBtn").addEventListener("click",()=>{
+  selectedProductId = null;
+  $("statusFilter").value = "";
+  renderProductCards();
+  renderInventory();
+});
 
 async function deleteOne(id) {
   if(!confirm("이 재고를 삭제할까요?")) return;
@@ -261,9 +459,15 @@ async function syncStock() {
   await loadInventory();
 }
 
+$("inventoryList").addEventListener("click",event=>{
+  const button = event.target.closest("[data-delete-id]");
+  if(!button) return;
+  deleteOne(button.dataset.deleteId);
+});
+
 $("reloadBtn").addEventListener("click",loadInventory);
 $("syncBtn").addEventListener("click",syncStock);
-$("gameFilter").addEventListener("change",renderInventory);
+
 $("statusFilter").addEventListener("change",renderInventory);
 
 $("selectAllBtn").addEventListener("click",()=>{
