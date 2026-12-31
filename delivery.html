@@ -7,15 +7,18 @@
 <title>주문 계정 확인 | CHERRY MARKET</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-body{font-family:Arial,sans-serif;background:#fff7fa;margin:0;padding:24px;color:#333}
-main{max-width:420px;margin:40px auto;background:white;padding:24px;border-radius:16px}
+*{box-sizing:border-box}
+body{font-family:Arial,"Noto Sans KR",sans-serif;background:#fff7fa;margin:0;padding:24px;color:#49343e}
+main{max-width:450px;margin:35px auto;background:white;padding:24px;border-radius:16px}
 h2{text-align:center;color:#e45b91}
-input,button{box-sizing:border-box;width:100%;padding:13px;margin:8px 0;border:1px solid #ddd;border-radius:9px;font-size:15px}
-button{background:#e45b91;color:white;border:0;font-weight:bold}
-.result{background:#fff1f6;padding:15px;border-radius:10px;margin-top:18px;overflow-wrap:anywhere}
+input,button{width:100%;padding:13px;margin:8px 0;border:1px solid #ead2dc;border-radius:9px;font-size:15px}
+button{background:#e45b91;color:white;border:0;font-weight:bold;cursor:pointer}
+button.secondary{background:#f5e4eb;color:#75495b}
+.result,.panel{background:#fff1f6;padding:15px;border-radius:10px;margin-top:18px;overflow-wrap:anywhere}
 .label{color:#888;font-size:13px;margin-top:12px}
-.value{font-weight:bold;user-select:text}
-#message{white-space:pre-wrap;color:#d34b75}
+.value{font-weight:bold;user-select:text;white-space:pre-wrap;line-height:1.7}
+#message{white-space:pre-wrap;color:#d34b75;margin-top:12px;font-size:14px}
+.note-box{background:white;padding:12px;border-radius:8px;margin-top:6px}
 </style>
 </head>
 <body>
@@ -24,103 +27,183 @@ button{background:#e45b91;color:white;border:0;font-weight:bold}
 <h3>구매 계정 확인</h3>
 
 <div id="loginArea">
-  <p>구매에 사용한 계정으로 로그인해 주세요.</p>
-  <input id="email" type="email" placeholder="이메일">
-  <input id="password" type="password" placeholder="비밀번호">
-  <button id="loginBtn">로그인</button>
-  <button id="signupBtn" type="button">회원가입</button>
+<p>구매에 사용한 계정으로 로그인해 주세요.</p>
+<input id="email" type="email" placeholder="이메일">
+<input id="password" type="password" placeholder="비밀번호">
+<button id="loginBtn">로그인</button>
+<button id="signupBtn" type="button" class="secondary">회원가입</button>
 </div>
 
 <div id="deliveryArea" style="display:none">
-  <p id="userInfo"></p>
-  <button id="logoutBtn" type="button">로그아웃</button>
-  <input id="orderNumber" placeholder="주문번호 입력 (예: CM-XXXXXXXXXXXX)">
-  <button id="checkBtn">계정 정보 확인</button>
+<p id="userInfo"></p>
+
+<button id="logoutBtn" type="button" class="secondary">로그아웃</button>
+
+<section class="panel">
+<h3>비밀번호 변경</h3>
+<p style="font-size:13px;color:#987d88;line-height:1.6">
+CHERRY MARKET 로그인 비밀번호를 변경할 수 있어요.
+새 비밀번호는 6자리 이상 입력해 주세요.
+</p>
+<input id="newPassword" type="password" placeholder="새 비밀번호">
+<input id="confirmPassword" type="password" placeholder="새 비밀번호 확인">
+<button id="changePasswordBtn">비밀번호 변경</button>
+</section>
+
+<section class="panel">
+<h3>구매 계정 확인</h3>
+<input id="orderNumber" placeholder="주문번호 입력 (예: CM-XXXXXXXXXXXX)">
+<button id="checkBtn">계정 정보 확인</button>
+</section>
 </div>
 
 <div id="message"></div>
+
 <div id="result" class="result" style="display:none">
-  <div class="label">주문번호</div>
-  <div class="value" id="order"></div>
-  <div class="label">상품명</div>
-  <div class="value" id="product"></div>
-  <div class="label">로그인 ID</div>
-  <div class="value" id="accountId"></div>
-  <div class="label">비밀번호</div>
-  <div class="value" id="accountPassword"></div>
-  <div class="label">전달 사항</div>
-  <div class="value" id="note"></div>
+<div class="label">주문번호</div>
+<div class="value" id="order"></div>
+
+<div class="label">상품명</div>
+<div class="value" id="product"></div>
+
+<div class="label">로그인 ID</div>
+<div class="value" id="accountId"></div>
+
+<div class="label">비밀번호</div>
+<div class="value" id="accountPassword"></div>
+
+<div class="label">전달 사항</div>
+<div class="note-box">
+<div class="value" id="note"></div>
+</div>
 </div>
 </main>
 
 <script>
-const SUPABASE_URL = "https://aljwtofejtgpgpapkqpo.supabase.co";
-const SUPABASE_KEY = "sb_publishable_8uvmVdY6qICfiXyF9vN7ew_l9BKcdz3";
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const SUPABASE_URL="https://aljwtofejtgpgpapkqpo.supabase.co";
+const SUPABASE_KEY="sb_publishable_8uvmVdY6qICfiXyF9vN7ew_l9BKcdz3";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-const $ = id => document.getElementById(id);
+const $=id=>document.getElementById(id);
 
-function showMessage(message) {
-  $("message").textContent = message;
+function showMessage(message){
+  $("message").textContent=message;
 }
 
-function showResult(row) {
-  $("order").textContent = row.order_number || "";
-  $("product").textContent = row.product_title || "";
-  $("accountId").textContent = row.login_id || "";
-  $("accountPassword").textContent = row.login_password || "";
-  $("note").textContent = row.delivery_note || "없음";
-  $("result").style.display = "block";
+function showResult(row){
+  $("order").textContent=row.order_number||"";
+  $("product").textContent=row.product_title||"";
+  $("accountId").textContent=row.login_id||"";
+  $("accountPassword").textContent=row.login_password||"";
+  $("note").textContent=row.delivery_note||"없음";
+  $("result").style.display="block";
 }
 
-async function refreshSession() {
-  const { data: { session } } = await db.auth.getSession();
-  $("loginArea").style.display = session ? "none" : "block";
-  $("deliveryArea").style.display = session ? "block" : "none";
-  $("userInfo").textContent = session ? session.user.email + " 로그인 중" : "";
+async function refreshSession(){
+  const {data:{session}}=await db.auth.getSession();
+
+  $("loginArea").style.display=session?"none":"block";
+  $("deliveryArea").style.display=session?"block":"none";
+  $("userInfo").textContent=session?session.user.email+" 로그인 중":"";
+
+  if(!session){
+    $("result").style.display="none";
+  }
 }
 
-$("loginBtn").onclick = async () => {
+$("loginBtn").onclick=async()=>{
   showMessage("로그인 중...");
-  const { error } = await db.auth.signInWithPassword({
-    email: $("email").value.trim(),
-    password: $("password").value
+
+  const {error}=await db.auth.signInWithPassword({
+    email:$("email").value.trim(),
+    password:$("password").value
   });
-  if (error) return showMessage(error.message);
+
+  if(error)return showMessage(error.message);
+
   showMessage("로그인 성공!");
   await refreshSession();
 };
 
-$("signupBtn").onclick = async () => {
+$("signupBtn").onclick=async()=>{
+  const email=$("email").value.trim();
+  const password=$("password").value;
+
+  if(!email||!password)return showMessage("이메일과 비밀번호를 입력해 주세요.");
+  if(password.length<6)return showMessage("비밀번호는 6자리 이상 입력해 주세요.");
+
   showMessage("회원가입 중...");
-  const { error } = await db.auth.signUp({
-    email: $("email").value.trim(),
-    password: $("password").value
-  });
-  if (error) return showMessage(error.message);
+
+  const {error}=await db.auth.signUp({email,password});
+
+  if(error)return showMessage(error.message);
+
   showMessage("회원가입 요청 완료! 이메일 인증이 필요할 수 있어요.");
 };
 
-$("logoutBtn").onclick = async () => {
+$("changePasswordBtn").onclick=async()=>{
+  const newPassword=$("newPassword").value;
+  const confirmPassword=$("confirmPassword").value;
+
+  if(!newPassword||!confirmPassword){
+    return showMessage("새 비밀번호를 모두 입력해 주세요.");
+  }
+
+  if(newPassword.length<6){
+    return showMessage("비밀번호는 6자리 이상 입력해 주세요.");
+  }
+
+  if(newPassword!==confirmPassword){
+    return showMessage("새 비밀번호가 서로 일치하지 않습니다.");
+  }
+
+  if(!confirm("비밀번호를 변경할까요?"))return;
+
+  $("changePasswordBtn").disabled=true;
+  $("changePasswordBtn").textContent="변경 중...";
+
+  try{
+    const {error}=await db.auth.updateUser({
+      password:newPassword
+    });
+
+    if(error){
+      showMessage("비밀번호 변경 실패: "+error.message);
+    }else{
+      $("newPassword").value="";
+      $("confirmPassword").value="";
+      showMessage("비밀번호가 성공적으로 변경되었습니다!");
+    }
+  }catch(error){
+    showMessage("오류가 발생했습니다: "+error.message);
+  }finally{
+    $("changePasswordBtn").disabled=false;
+    $("changePasswordBtn").textContent="비밀번호 변경";
+  }
+};
+
+$("logoutBtn").onclick=async()=>{
   await db.auth.signOut();
-  $("result").style.display = "none";
+  $("result").style.display="none";
   showMessage("로그아웃했어요.");
   await refreshSession();
 };
 
-$("checkBtn").onclick = async () => {
-  const orderNumber = $("orderNumber").value.trim();
-  if (!orderNumber) return showMessage("주문번호를 입력해 주세요.");
+$("checkBtn").onclick=async()=>{
+  const orderNumber=$("orderNumber").value.trim();
+
+  if(!orderNumber)return showMessage("주문번호를 입력해 주세요.");
 
   showMessage("주문 확인 중...");
-  $("result").style.display = "none";
+  $("result").style.display="none";
 
-  const { data, error } = await db.rpc("get_my_delivery", {
-    p_order_number: orderNumber
+  const {data,error}=await db.rpc("get_my_delivery",{
+    p_order_number:orderNumber
   });
 
-  if (error) return showMessage(error.message);
-  if (!data || data.length === 0) {
+  if(error)return showMessage(error.message);
+
+  if(!data||data.length===0){
     return showMessage("주문을 찾을 수 없거나 계정이 아직 배정되지 않았어요.");
   }
 
@@ -128,7 +211,7 @@ $("checkBtn").onclick = async () => {
   showMessage("계정 정보를 확인했어요.");
 };
 
-db.auth.onAuthStateChange(() => {
+db.auth.onAuthStateChange(()=>{
   refreshSession();
 });
 
