@@ -5,83 +5,60 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>포인트 관리 | CHERRY MARKET</title>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="admin-common.js" defer></script>
 
 <style>
 *{box-sizing:border-box}
 body{
-  margin:0;
-  padding:20px;
-  background:#fff7fa;
-  color:#49343d;
-  font-family:Arial,sans-serif;
+  margin:0;padding:20px;background:#fff7fa;color:#49343d;
+  font-family:Arial,"Noto Sans KR",sans-serif
 }
 .container{max-width:1000px;margin:auto}
 h1{color:#e56b91}
-h2{font-size:19px;margin-top:0}
 .card{
-  background:white;
-  border:1px solid #f3d9e2;
-  border-radius:15px;
-  padding:18px;
-  margin:18px 0;
-  box-shadow:0 3px 12px #00000008;
+  background:white;border:1px solid #f3d9e2;
+  border-radius:15px;padding:18px;margin:18px 0;
+  box-shadow:0 3px 12px #00000008
 }
-input,select,button{
-  width:100%;
-  padding:12px;
-  margin:6px 0;
-  border:1px solid #e8cbd5;
-  border-radius:9px;
-  font-size:14px;
+.tabs{display:flex;gap:7px;margin:20px 0;flex-wrap:wrap}
+.tab{
+  flex:1;min-width:95px;background:#f3e4e9;color:#896b78;
+  padding:13px 8px;border-radius:10px;font-weight:bold
 }
-button{
-  background:#e87599;
-  color:white;
-  border:0;
-  font-weight:bold;
-  cursor:pointer;
+.tab.active{background:#e87599;color:white}
+input,select{
+  width:100%;padding:12px;margin:7px 0;
+  border:1px solid #e8cbd5;border-radius:9px;font-size:14px
 }
-button:disabled{opacity:.5}
-button.gray{background:#888}
+button{border:0;cursor:pointer}
+.action{
+  width:100%;padding:13px;background:#e87599;color:white;
+  border-radius:9px;font-weight:bold;margin-top:8px
+}
 .member{
-  border:1px solid #f0dce3;
-  padding:12px;
-  border-radius:10px;
-  margin:8px 0;
-  cursor:pointer;
+  border:1px solid #f0dce3;padding:13px;
+  border-radius:10px;margin:8px 0;cursor:pointer
 }
-.member.selected{
-  border:2px solid #e87599;
-  background:#fff4f8;
-}
+.member.selected{border:2px solid #e87599;background:#fff4f8}
 .member strong{display:block;margin-bottom:5px}
 .small{font-size:12px;color:#947d86}
-.balance{
-  font-size:25px;
-  font-weight:bold;
-  color:#e56b91;
-}
-.history{
-  border-bottom:1px solid #f2e4e9;
-  padding:12px 0;
-  font-size:14px;
-}
+.balance{font-size:27px;font-weight:bold;color:#e56b91;margin:12px 0}
+.history{border-bottom:1px solid #f2e4e9;padding:13px 0;font-size:14px}
 .plus{color:#e56b91;font-weight:bold}
 .minus{color:#3979b8;font-weight:bold}
+.notice{font-size:13px;color:#977e88;line-height:1.6}
+.hidden-section{display:none}
 #adminArea{display:none}
 #loginBox{
-  max-width:400px;
-  margin:60px auto;
-  background:white;
-  padding:25px;
-  border-radius:15px;
+  max-width:400px;margin:60px auto;background:white;
+  padding:25px;border-radius:15px
 }
-.row{display:flex;gap:8px}
-.row>*{flex:1;min-width:0}
-.notice{font-size:13px;color:#977e88;line-height:1.6}
+.top-link{
+  display:inline-block;text-decoration:none;background:#987d88;
+  color:white;padding:10px 14px;border-radius:9px;font-size:13px
+}
+button:disabled{opacity:.5}
 </style>
 </head>
 
@@ -93,7 +70,7 @@ button.gray{background:#888}
   <p class="small">관리자 계정으로 로그인해 주세요.</p>
   <input id="email" type="email" placeholder="이메일">
   <input id="password" type="password" placeholder="비밀번호">
-  <button onclick="adminLogin()">로그인</button>
+  <button class="action" onclick="adminLogin()">로그인</button>
   <p id="loginMessage"></p>
 </div>
 
@@ -101,85 +78,115 @@ button.gray{background:#888}
 
   <h1>🍒 포인트 관리</h1>
   <div id="adminNav"></div>
+  <p><a class="top-link" href="orders.html">← 주문 관리로 돌아가기</a></p>
 
-  <div class="card">
-    <h2>회원 검색</h2>
-    <input id="searchMember" placeholder="회원 이메일 검색"
-      oninput="renderMembers()">
-    <div id="memberList">회원 정보를 불러오는 중...</div>
+  <div class="tabs">
+    <button class="tab active" id="tabSearch" onclick="showTab('search')">회원 검색</button>
+    <button class="tab" id="tabAdjust" onclick="showTab('adjust')">지급·차감</button>
+    <button class="tab" id="tabHistory" onclick="showTab('history')">적립·사용 내역</button>
   </div>
 
-  <div class="card" id="selectedCard">
-    <h2>선택 회원</h2>
-    <p id="selectedEmail">회원을 선택해 주세요.</p>
-    <div class="balance" id="selectedBalance">-</div>
-  </div>
+  <!-- 회원 검색 -->
+  <section id="sectionSearch">
+    <div class="card">
+      <h2>회원 검색</h2>
+      <input id="searchMember" placeholder="회원 이메일 검색" oninput="renderMembers()">
+      <div id="memberList">회원 정보를 불러오는 중...</div>
+    </div>
+  </section>
 
-  <div class="card">
-    <h2>포인트 지급 / 차감</h2>
+  <!-- 포인트 지급 차감 -->
+  <section id="sectionAdjust" class="hidden-section">
+    <div class="card">
+      <h2>선택 회원</h2>
+      <p id="selectedEmail">회원을 먼저 검색하고 선택해 주세요.</p>
+      <div class="balance" id="selectedBalance">-</div>
+      <p class="small">현재 보유 포인트</p>
+    </div>
 
-    <label>처리 종류</label>
-    <select id="adjustType">
-      <option value="add">포인트 지급</option>
-      <option value="subtract">포인트 차감</option>
-    </select>
+    <div class="card">
+      <h2>포인트 지급 / 차감</h2>
 
-    <label>포인트</label>
-    <input id="adjustAmount" type="number" min="1"
-      placeholder="포인트 입력">
+      <label>처리 종류</label>
+      <select id="adjustType">
+        <option value="add">포인트 지급</option>
+        <option value="subtract">포인트 차감</option>
+      </select>
 
-    <label>처리 사유</label>
-    <input id="adjustReason"
-      placeholder="예: 이벤트 보상 / 고객 보상 / 오류 수정">
+      <label>포인트</label>
+      <input id="adjustAmount" type="number" min="1" placeholder="포인트 입력">
 
-    <button id="adjustButton" onclick="adjustPoints()">
-      포인트 처리하기
-    </button>
+      <label>처리 사유</label>
+      <input id="adjustReason" placeholder="예: 이벤트 보상 / 고객 보상">
 
-    <p class="notice">
-      지급은 포인트가 증가하고, 차감은 포인트가 감소합니다.
-      차감 시 보유 포인트보다 많이 차감할 수 없습니다.
-    </p>
-    <p id="adjustMessage"></p>
-  </div>
+      <button class="action" id="adjustButton" onclick="adjustPoints()">
+        포인트 처리하기
+      </button>
 
-  <div class="card">
-    <h2>포인트 내역</h2>
-    <button class="gray" onclick="loadHistory()">전체 내역 새로고침</button>
-    <div id="historyList">내역을 불러오는 중...</div>
-  </div>
+      <p class="notice">
+        지급은 포인트가 증가하고 차감은 포인트가 감소합니다.
+        보유 포인트보다 많이 차감할 수 없습니다.
+      </p>
+      <p id="adjustMessage"></p>
+    </div>
+  </section>
+
+  <!-- 포인트 내역 -->
+  <section id="sectionHistory" class="hidden-section">
+    <div class="card">
+      <h2>적립 · 사용 내역</h2>
+      <p class="small" id="historyDescription">전체 회원의 포인트 내역입니다.</p>
+
+      <button class="action" onclick="loadHistory()">내역 새로고침</button>
+      <button class="action" style="background:#987d88" onclick="showAllHistory()">
+        전체 회원 내역 보기
+      </button>
+
+      <div id="historyList">내역을 불러오는 중...</div>
+    </div>
+  </section>
 
 </div>
 </div>
 
-<script defer>
-let members = [];
-let selectedUser = null;
+<script>
+let members=[];
+let selectedUser=null;
 
-document.addEventListener("DOMContentLoaded", async () => {
-  const ok = await checkAdmin();
+function $(id){return document.getElementById(id)}
+
+document.addEventListener("DOMContentLoaded",async()=>{
+  const ok=await checkAdmin();
 
   if(ok){
-    document.getElementById("loginBox").style.display="none";
-    document.getElementById("adminArea").style.display="block";
+    $("loginBox").style.display="none";
+    $("adminArea").style.display="block";
     await loadMembers();
-    await loadHistory();
   }
 });
 
-async function adminLogin(){
-  const email=document.getElementById("email").value.trim();
-  const password=document.getElementById("password").value;
-  const message=document.getElementById("loginMessage");
+function showTab(tab){
+  ["search","adjust","history"].forEach(name=>{
+    $("section"+name.charAt(0).toUpperCase()+name.slice(1))
+      .classList.toggle("hidden-section",name!==tab);
 
-  message.textContent="로그인 중...";
-
-  const {error}=await db.auth.signInWithPassword({
-    email,password
+    $("tab"+name.charAt(0).toUpperCase()+name.slice(1))
+      .classList.toggle("active",name===tab);
   });
 
+  if(tab==="history") loadHistory();
+}
+
+async function adminLogin(){
+  const email=$("email").value.trim();
+  const password=$("password").value;
+
+  $("loginMessage").textContent="로그인 중...";
+
+  const {error}=await db.auth.signInWithPassword({email,password});
+
   if(error){
-    message.textContent="로그인 실패: "+error.message;
+    $("loginMessage").textContent="로그인 실패: "+error.message;
     return;
   }
 
@@ -187,13 +194,12 @@ async function adminLogin(){
 }
 
 async function loadMembers(){
-  const box=document.getElementById("memberList");
-  box.textContent="회원 정보를 불러오는 중...";
+  $("memberList").textContent="회원 정보를 불러오는 중...";
 
   const {data,error}=await db.rpc("admin_list_point_members");
 
   if(error){
-    box.textContent="회원 조회 실패: "+error.message;
+    $("memberList").textContent="회원 조회 실패: "+error.message;
     return;
   }
 
@@ -202,9 +208,8 @@ async function loadMembers(){
 }
 
 function renderMembers(){
-  const box=document.getElementById("memberList");
-  const keyword=document.getElementById("searchMember").value
-    .trim().toLowerCase();
+  const box=$("memberList");
+  const keyword=$("searchMember").value.trim().toLowerCase();
 
   const filtered=members.filter(m=>
     (m.email||"").toLowerCase().includes(keyword)
@@ -219,8 +224,7 @@ function renderMembers(){
 
   filtered.forEach(member=>{
     const div=document.createElement("div");
-    div.className="member"+
-      (selectedUser===member.user_id?" selected":"");
+    div.className="member"+(selectedUser===member.user_id?" selected":"");
 
     const email=document.createElement("strong");
     email.textContent=member.email||"이메일 없음";
@@ -228,7 +232,11 @@ function renderMembers(){
     const points=document.createElement("span");
     points.textContent=Number(member.points).toLocaleString()+" P";
 
-    div.append(email,points);
+    const selectText=document.createElement("div");
+    selectText.className="small";
+    selectText.textContent="눌러서 회원 선택";
+
+    div.append(email,points,selectText);
     div.onclick=()=>selectMember(member);
     box.appendChild(div);
   });
@@ -237,26 +245,26 @@ function renderMembers(){
 function selectMember(member){
   selectedUser=member.user_id;
 
-  document.getElementById("selectedEmail").textContent=member.email;
-  document.getElementById("selectedBalance").textContent=
-    Number(member.points).toLocaleString()+" P";
+  $("selectedEmail").textContent=member.email;
+  $("selectedBalance").textContent=Number(member.points).toLocaleString()+" P";
+  $("adjustMessage").textContent="";
 
-  document.getElementById("adjustMessage").textContent="";
   renderMembers();
-  loadHistory();
+  showTab("adjust");
 }
 
 async function adjustPoints(){
   if(!selectedUser){
     alert("먼저 회원을 선택해 주세요.");
+    showTab("search");
     return;
   }
 
-  const type=document.getElementById("adjustType").value;
-  const amount=Number(document.getElementById("adjustAmount").value);
-  const reason=document.getElementById("adjustReason").value.trim();
-  const message=document.getElementById("adjustMessage");
-  const button=document.getElementById("adjustButton");
+  const type=$("adjustType").value;
+  const amount=Number($("adjustAmount").value);
+  const reason=$("adjustReason").value.trim();
+  const message=$("adjustMessage");
+  const button=$("adjustButton");
 
   if(!Number.isSafeInteger(amount)||amount<=0){
     alert("1 이상의 정수 포인트를 입력해 주세요.");
@@ -272,10 +280,8 @@ async function adjustPoints(){
   const action=type==="add"?"지급":"차감";
 
   if(!confirm(
-    selectedUser+"\n"+
     amount.toLocaleString()+"P "+action+
-    "\n사유: "+reason+
-    "\n\n처리할까요?"
+    "\n사유: "+reason+"\n\n처리할까요?"
   ))return;
 
   button.disabled=true;
@@ -295,29 +301,34 @@ async function adjustPoints(){
     return;
   }
 
-  message.textContent=
-    "처리 완료! 현재 잔액: "+Number(data).toLocaleString()+"P";
+  message.textContent="처리 완료! 현재 잔액: "+
+    Number(data).toLocaleString()+"P";
 
-  document.getElementById("adjustAmount").value="";
-  document.getElementById("adjustReason").value="";
+  $("adjustAmount").value="";
+  $("adjustReason").value="";
 
   await loadMembers();
 
   const updated=members.find(m=>m.user_id===selectedUser);
   if(updated){
-    document.getElementById("selectedBalance").textContent=
+    $("selectedBalance").textContent=
       Number(updated.points).toLocaleString()+" P";
   }
 
   await loadHistory();
 }
 
-async function loadHistory(){
-  const box=document.getElementById("historyList");
+async function showAllHistory(){
+  $("historyDescription").textContent="전체 회원의 포인트 내역입니다.";
+  await loadHistory(null);
+}
+
+async function loadHistory(userId=selectedUser){
+  const box=$("historyList");
   box.textContent="내역을 불러오는 중...";
 
   const {data,error}=await db.rpc("admin_list_point_history",{
-    p_user_id:selectedUser
+    p_user_id:userId||null
   });
 
   if(error){
@@ -337,7 +348,6 @@ async function loadHistory(){
     div.className="history";
 
     const amount=Number(item.amount);
-    const date=new Date(item.created_at).toLocaleString("ko-KR");
 
     const email=document.createElement("div");
     email.textContent=item.user_email;
@@ -354,7 +364,7 @@ async function loadHistory(){
     detail.className="small";
     detail.textContent=
       (item.order_number?"주문번호: "+item.order_number+" · ":"")+
-      date;
+      new Date(item.created_at).toLocaleString("ko-KR");
 
     div.append(email,value,reason,detail);
     box.appendChild(div);
